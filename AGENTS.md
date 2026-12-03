@@ -36,3 +36,18 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Follow installed package versions
+
+Before using, configuring, or changing a package, inspect the version installed in this project and consult documentation or type definitions that match that version. Do not assume APIs, conventions, or examples from prior versions or general training are compatible with the installed package. Check the package's own documentation in `node_modules/<package>/` when available; otherwise use its installed type definitions, README, changelog, or version-matched official documentation. Follow deprecation notices and migration guidance. In a monorepo, resolve the package from the relevant workspace directory.
+
+## Anti-slop design guide
+
+When creating or changing user-facing UI, make deliberate design choices that fit the product and its audience. Avoid generic, interchangeable layouts and unconsidered component-library defaults.
+
+- Establish a clear visual hierarchy with intentional typography, spacing, color, and alignment. Use the project's existing design system when present; otherwise define a coherent, restrained set of tokens rather than styling each element ad hoc.
+- Prefer a distinctive, purposeful composition over the default centered hero, repeated equal-sized cards, or decorative gradients and blobs. Use visual effects only when they support the content or brand.
+- Use realistic, specific interface copy and content. Avoid filler text, generic slogans, redundant headings, and placeholder UI in finished work.
+- Make responsive behavior, keyboard interaction, focus states, semantic structure, and readable contrast part of the design—not a later pass.
+- Keep components and visual treatments consistent across related screens. Do not add dependencies or complexity just to create visual novelty.
+- Before finishing, inspect the result in context and refine obvious spacing, hierarchy, overflow, and interaction problems. Follow the requested scope and preserve established product conventions where they are intentional.
