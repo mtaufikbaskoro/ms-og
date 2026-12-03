@@ -1,0 +1,96 @@
+
+erDiagram
+    EMPLOYEE {
+        string id PK
+        string employeeNo UK
+        string name
+        string position
+        string department
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    MAINTENANCE_PLAN {
+        string id PK
+        string title
+        int weekNumber
+        int year
+        date startDate
+        date endDate
+        enum status
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    PLAN_SECTION {
+        string id PK
+        string planId FK
+        string parentId FK
+        string name
+        enum type
+        int sortOrder
+    }
+
+    WORK_ORDER {
+        string id PK
+        string number UK
+        string type
+        string description
+        string functionalLocation
+        int durationMinutes
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    PLAN_ITEM {
+        string id PK
+        string planId FK
+        string sectionId FK
+        string workOrderId FK
+        int sortOrder
+        string customTitle
+        string description
+        string functionalLocation
+        int durationMinutes
+        int manpower
+        string manpowerUnit
+        boolean isAdditional
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    PLAN_ASSIGNMENT {
+        string id PK
+        string planItemId FK
+        string employeeId FK
+        enum role
+        int sortOrder
+    }
+
+    SCHEDULE_SLOT {
+        string id PK
+        string planItemId FK
+        date executionDate
+        time startTime
+        time endTime
+        datetime actualStart
+        datetime actualEnd
+        string notes
+    }
+
+    MAINTENANCE_PLAN ||--o{ PLAN_SECTION : contains
+    MAINTENANCE_PLAN ||--o{ PLAN_ITEM : has
+
+    PLAN_SECTION o|--o{ PLAN_SECTION : parent_of
+    PLAN_SECTION o|--o{ PLAN_ITEM : groups
+
+    WORK_ORDER o|--o{ PLAN_ITEM : referenced_by
+
+    PLAN_ITEM ||--o{ PLAN_ASSIGNMENT : assigned_to
+    EMPLOYEE ||--o{ PLAN_ASSIGNMENT : receives
+
+    PLAN_ITEM ||--o{ SCHEDULE_SLOT : scheduled_as

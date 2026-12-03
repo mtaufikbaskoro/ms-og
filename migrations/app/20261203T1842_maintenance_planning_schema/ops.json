@@ -1,0 +1,2128 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Employee",
+    "label": "Create table \"Employee\"",
+    "summary": "Creates table \"Employee\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Employee"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Employee\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Employee\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Employee\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Employee\"",
+        "sql": "CREATE TABLE \"public\".\"Employee\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"department\" text,\n  \"employeeNo\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"position\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Employee\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Employee\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Employee\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MaintenancePlan",
+    "label": "Create table \"MaintenancePlan\"",
+    "summary": "Creates table \"MaintenancePlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MaintenancePlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MaintenancePlan\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MaintenancePlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MaintenancePlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MaintenancePlan\"",
+        "sql": "CREATE TABLE \"public\".\"MaintenancePlan\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"endDate\" date NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"startDate\" date NOT NULL,\n  \"status\" text DEFAULT 'DRAFT' NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"weekNumber\" int4 NOT NULL,\n  \"year\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"MaintenancePlan_status_check_7d0defe1\" CHECK (\"status\" IN ('DRAFT', 'PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MaintenancePlan\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MaintenancePlan\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MaintenancePlan\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PlanAssignment",
+    "label": "Create table \"PlanAssignment\"",
+    "summary": "Creates table \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlanAssignment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PlanAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlanAssignment\"",
+        "sql": "CREATE TABLE \"public\".\"PlanAssignment\" (\n  \"employeeId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"planItemId\" uuid NOT NULL,\n  \"role\" text DEFAULT 'EXECUTOR' NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"PlanAssignment_role_check_0400a941\" CHECK (\"role\" IN ('TEAM_LEADER', 'EXECUTOR', 'SUPPORT', 'OTHER'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlanAssignment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PlanAssignment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PlanItem",
+    "label": "Create table \"PlanItem\"",
+    "summary": "Creates table \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlanItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlanItem\"",
+        "sql": "CREATE TABLE \"public\".\"PlanItem\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"customTitle\" text,\n  \"description\" text,\n  \"durationMinutes\" int4,\n  \"functionalLocation\" text,\n  \"id\" uuid NOT NULL,\n  \"isAdditional\" bool DEFAULT false NOT NULL,\n  \"manpower\" int4,\n  \"manpowerUnit\" text,\n  \"notes\" text,\n  \"planId\" uuid NOT NULL,\n  \"sectionId\" uuid,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"workOrderId\" uuid,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlanItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PlanItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PlanSection",
+    "label": "Create table \"PlanSection\"",
+    "summary": "Creates table \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PlanSection\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PlanSection\"",
+        "sql": "CREATE TABLE \"public\".\"PlanSection\" (\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"parentId\" uuid,\n  \"planId\" uuid NOT NULL,\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"PlanSection_type_check_4422b2b8\" CHECK (\"type\" IN ('AREA', 'LINE', 'TEAM', 'OTHER'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PlanSection\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PlanSection\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Post",
+    "label": "Create table \"Post\"",
+    "summary": "Creates table \"Post\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Post\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Post\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Post\"",
+        "sql": "CREATE TABLE \"public\".\"Post\" (\n  \"authorId\" int4 NOT NULL,\n  \"content\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Post\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Post\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Post\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ScheduleSlot",
+    "label": "Create table \"ScheduleSlot\"",
+    "summary": "Creates table \"ScheduleSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ScheduleSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ScheduleSlot\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ScheduleSlot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ScheduleSlot\"",
+        "sql": "CREATE TABLE \"public\".\"ScheduleSlot\" (\n  \"actualEnd\" timestamptz(3),\n  \"actualStart\" timestamptz(3),\n  \"endTime\" time,\n  \"executionDate\" date NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"planItemId\" uuid NOT NULL,\n  \"startTime\" time,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ScheduleSlot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ScheduleSlot\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.User",
+    "label": "Create table \"User\"",
+    "summary": "Creates table \"User\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"User\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"User\"",
+        "sql": "CREATE TABLE \"public\".\"User\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"name\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"username\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"User\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"User\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"User\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WorkOrder",
+    "label": "Create table \"WorkOrder\"",
+    "summary": "Creates table \"WorkOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WorkOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WorkOrder\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WorkOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WorkOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WorkOrder\"",
+        "sql": "CREATE TABLE \"public\".\"WorkOrder\" (\n  \"createdAt\" timestamptz(3) NOT NULL,\n  \"description\" text NOT NULL,\n  \"durationMinutes\" int4,\n  \"functionalLocation\" text,\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"number\" text NOT NULL,\n  \"type\" text,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WorkOrder\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WorkOrder\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WorkOrder\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Employee.Employee_employeeNo_key",
+    "label": "Add unique constraint on \"Employee\" (employeeNo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Employee_employeeNo_key",
+        "table": "Employee"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Employee_employeeNo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Employee_employeeNo_key",
+          "public",
+          "\"public\".\"Employee\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Employee_employeeNo_key\" on \"Employee\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Employee_employeeNo_key\"",
+        "sql": "ALTER TABLE \"public\".\"Employee\" ADD CONSTRAINT \"Employee_employeeNo_key\" UNIQUE (\"employeeNo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Employee_employeeNo_key\" exists on (employeeNo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Employee_employeeNo_key",
+          "public",
+          "\"public\".\"Employee\"",
+          "u",
+          "[\"employeeNo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MaintenancePlan.MaintenancePlan_year_weekNumber_key",
+    "label": "Add unique constraint on \"MaintenancePlan\" (year, weekNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MaintenancePlan_year_weekNumber_key",
+        "table": "MaintenancePlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MaintenancePlan_year_weekNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MaintenancePlan_year_weekNumber_key",
+          "public",
+          "\"public\".\"MaintenancePlan\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MaintenancePlan_year_weekNumber_key\" on \"MaintenancePlan\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MaintenancePlan_year_weekNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"MaintenancePlan\" ADD CONSTRAINT \"MaintenancePlan_year_weekNumber_key\" UNIQUE (\"year\", \"weekNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MaintenancePlan_year_weekNumber_key\" exists on (year, weekNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MaintenancePlan_year_weekNumber_key",
+          "public",
+          "\"public\".\"MaintenancePlan\"",
+          "u",
+          "[\"year\",\"weekNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PlanAssignment.PlanAssignment_planItemId_employeeId_role_key",
+    "label": "Add unique constraint on \"PlanAssignment\" (planItemId, employeeId, role)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PlanAssignment_planItemId_employeeId_role_key",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PlanAssignment_planItemId_employeeId_role_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_employeeId_role_key",
+          "public",
+          "\"public\".\"PlanAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PlanAssignment_planItemId_employeeId_role_key\" on \"PlanAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PlanAssignment_planItemId_employeeId_role_key\"",
+        "sql": "ALTER TABLE \"public\".\"PlanAssignment\" ADD CONSTRAINT \"PlanAssignment_planItemId_employeeId_role_key\" UNIQUE (\"planItemId\", \"employeeId\", \"role\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PlanAssignment_planItemId_employeeId_role_key\" exists on (planItemId, employeeId, role)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_employeeId_role_key",
+          "public",
+          "\"public\".\"PlanAssignment\"",
+          "u",
+          "[\"planItemId\",\"employeeId\",\"role\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PlanItem.PlanItem_planId_workOrderId_key",
+    "label": "Add unique constraint on \"PlanItem\" (planId, workOrderId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PlanItem_planId_workOrderId_key",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PlanItem_planId_workOrderId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanItem_planId_workOrderId_key",
+          "public",
+          "\"public\".\"PlanItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PlanItem_planId_workOrderId_key\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PlanItem_planId_workOrderId_key\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\" ADD CONSTRAINT \"PlanItem_planId_workOrderId_key\" UNIQUE (\"planId\", \"workOrderId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PlanItem_planId_workOrderId_key\" exists on (planId, workOrderId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PlanItem_planId_workOrderId_key",
+          "public",
+          "\"public\".\"PlanItem\"",
+          "u",
+          "[\"planId\",\"workOrderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PlanSection.PlanSection_planId_parentId_name_key",
+    "label": "Add unique constraint on \"PlanSection\" (planId, parentId, name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PlanSection_planId_parentId_name_key",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PlanSection_planId_parentId_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanSection_planId_parentId_name_key",
+          "public",
+          "\"public\".\"PlanSection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PlanSection_planId_parentId_name_key\" on \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PlanSection_planId_parentId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"PlanSection\" ADD CONSTRAINT \"PlanSection_planId_parentId_name_key\" UNIQUE (\"planId\", \"parentId\", \"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PlanSection_planId_parentId_name_key\" exists on (planId, parentId, name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PlanSection_planId_parentId_name_key",
+          "public",
+          "\"public\".\"PlanSection\"",
+          "u",
+          "[\"planId\",\"parentId\",\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.User.User_email_key",
+    "label": "Add unique constraint on \"User\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "User_email_key",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"User_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"User_email_key\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"User_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD CONSTRAINT \"User_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"User_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "User_email_key",
+          "public",
+          "\"public\".\"User\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.WorkOrder.WorkOrder_number_key",
+    "label": "Add unique constraint on \"WorkOrder\" (number)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "WorkOrder_number_key",
+        "table": "WorkOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"WorkOrder_number_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WorkOrder_number_key",
+          "public",
+          "\"public\".\"WorkOrder\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"WorkOrder_number_key\" on \"WorkOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"WorkOrder_number_key\"",
+        "sql": "ALTER TABLE \"public\".\"WorkOrder\" ADD CONSTRAINT \"WorkOrder_number_key\" UNIQUE (\"number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"WorkOrder_number_key\" exists on (number)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "WorkOrder_number_key",
+          "public",
+          "\"public\".\"WorkOrder\"",
+          "u",
+          "[\"number\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MaintenancePlan.MaintenancePlan_status_year_weekNumber_idx_6a56a44b",
+    "label": "Create index \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\" on \"MaintenancePlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MaintenancePlan_status_year_weekNumber_idx_6a56a44b",
+        "table": "MaintenancePlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\"",
+        "sql": "CREATE INDEX \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\" ON \"public\".\"MaintenancePlan\" (\"status\", \"year\", \"weekNumber\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\" exists on \"MaintenancePlan\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MaintenancePlan_status_year_weekNumber_idx_6a56a44b\"",
+          "i",
+          "I",
+          "\"public\".\"MaintenancePlan\"",
+          "btree",
+          "[\"status\",\"year\",\"weekNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanAssignment.PlanAssignment_employeeId_idx_087dd4a6",
+    "label": "Create index \"PlanAssignment_employeeId_idx_087dd4a6\" on \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanAssignment_employeeId_idx_087dd4a6",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanAssignment_employeeId_idx_087dd4a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_employeeId_idx_087dd4a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanAssignment_employeeId_idx_087dd4a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanAssignment_employeeId_idx_087dd4a6\"",
+        "sql": "CREATE INDEX \"PlanAssignment_employeeId_idx_087dd4a6\" ON \"public\".\"PlanAssignment\" (\"employeeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanAssignment_employeeId_idx_087dd4a6\" exists on \"PlanAssignment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_employeeId_idx_087dd4a6\"",
+          "i",
+          "I",
+          "\"public\".\"PlanAssignment\"",
+          "btree",
+          "[\"employeeId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanAssignment.PlanAssignment_planItemId_idx_c9fb8d06",
+    "label": "Create index \"PlanAssignment_planItemId_idx_c9fb8d06\" on \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanAssignment_planItemId_idx_c9fb8d06",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanAssignment_planItemId_idx_c9fb8d06\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_planItemId_idx_c9fb8d06\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanAssignment_planItemId_idx_c9fb8d06\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanAssignment_planItemId_idx_c9fb8d06\"",
+        "sql": "CREATE INDEX \"PlanAssignment_planItemId_idx_c9fb8d06\" ON \"public\".\"PlanAssignment\" (\"planItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanAssignment_planItemId_idx_c9fb8d06\" exists on \"PlanAssignment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_planItemId_idx_c9fb8d06\"",
+          "i",
+          "I",
+          "\"public\".\"PlanAssignment\"",
+          "btree",
+          "[\"planItemId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanAssignment.PlanAssignment_planItemId_sortOrder_idx_b8128146",
+    "label": "Create index \"PlanAssignment_planItemId_sortOrder_idx_b8128146\" on \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanAssignment_planItemId_sortOrder_idx_b8128146",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanAssignment_planItemId_sortOrder_idx_b8128146\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_planItemId_sortOrder_idx_b8128146\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanAssignment_planItemId_sortOrder_idx_b8128146\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanAssignment_planItemId_sortOrder_idx_b8128146\"",
+        "sql": "CREATE INDEX \"PlanAssignment_planItemId_sortOrder_idx_b8128146\" ON \"public\".\"PlanAssignment\" (\"planItemId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanAssignment_planItemId_sortOrder_idx_b8128146\" exists on \"PlanAssignment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanAssignment_planItemId_sortOrder_idx_b8128146\"",
+          "i",
+          "I",
+          "\"public\".\"PlanAssignment\"",
+          "btree",
+          "[\"planItemId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanItem.PlanItem_planId_idx_5b32079a",
+    "label": "Create index \"PlanItem_planId_idx_5b32079a\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanItem_planId_idx_5b32079a",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanItem_planId_idx_5b32079a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_planId_idx_5b32079a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanItem_planId_idx_5b32079a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanItem_planId_idx_5b32079a\"",
+        "sql": "CREATE INDEX \"PlanItem_planId_idx_5b32079a\" ON \"public\".\"PlanItem\" (\"planId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanItem_planId_idx_5b32079a\" exists on \"PlanItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_planId_idx_5b32079a\"",
+          "i",
+          "I",
+          "\"public\".\"PlanItem\"",
+          "btree",
+          "[\"planId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanItem.PlanItem_planId_sortOrder_idx_d47cc6ce",
+    "label": "Create index \"PlanItem_planId_sortOrder_idx_d47cc6ce\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanItem_planId_sortOrder_idx_d47cc6ce",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanItem_planId_sortOrder_idx_d47cc6ce\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_planId_sortOrder_idx_d47cc6ce\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanItem_planId_sortOrder_idx_d47cc6ce\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanItem_planId_sortOrder_idx_d47cc6ce\"",
+        "sql": "CREATE INDEX \"PlanItem_planId_sortOrder_idx_d47cc6ce\" ON \"public\".\"PlanItem\" (\"planId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanItem_planId_sortOrder_idx_d47cc6ce\" exists on \"PlanItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_planId_sortOrder_idx_d47cc6ce\"",
+          "i",
+          "I",
+          "\"public\".\"PlanItem\"",
+          "btree",
+          "[\"planId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanItem.PlanItem_sectionId_idx_5d1ea56b",
+    "label": "Create index \"PlanItem_sectionId_idx_5d1ea56b\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanItem_sectionId_idx_5d1ea56b",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanItem_sectionId_idx_5d1ea56b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_sectionId_idx_5d1ea56b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanItem_sectionId_idx_5d1ea56b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanItem_sectionId_idx_5d1ea56b\"",
+        "sql": "CREATE INDEX \"PlanItem_sectionId_idx_5d1ea56b\" ON \"public\".\"PlanItem\" (\"sectionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanItem_sectionId_idx_5d1ea56b\" exists on \"PlanItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_sectionId_idx_5d1ea56b\"",
+          "i",
+          "I",
+          "\"public\".\"PlanItem\"",
+          "btree",
+          "[\"sectionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanItem.PlanItem_sectionId_sortOrder_idx_6e3943b2",
+    "label": "Create index \"PlanItem_sectionId_sortOrder_idx_6e3943b2\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanItem_sectionId_sortOrder_idx_6e3943b2",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanItem_sectionId_sortOrder_idx_6e3943b2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_sectionId_sortOrder_idx_6e3943b2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanItem_sectionId_sortOrder_idx_6e3943b2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanItem_sectionId_sortOrder_idx_6e3943b2\"",
+        "sql": "CREATE INDEX \"PlanItem_sectionId_sortOrder_idx_6e3943b2\" ON \"public\".\"PlanItem\" (\"sectionId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanItem_sectionId_sortOrder_idx_6e3943b2\" exists on \"PlanItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_sectionId_sortOrder_idx_6e3943b2\"",
+          "i",
+          "I",
+          "\"public\".\"PlanItem\"",
+          "btree",
+          "[\"sectionId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanItem.PlanItem_workOrderId_idx_136dd311",
+    "label": "Create index \"PlanItem_workOrderId_idx_136dd311\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanItem_workOrderId_idx_136dd311",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanItem_workOrderId_idx_136dd311\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_workOrderId_idx_136dd311\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanItem_workOrderId_idx_136dd311\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanItem_workOrderId_idx_136dd311\"",
+        "sql": "CREATE INDEX \"PlanItem_workOrderId_idx_136dd311\" ON \"public\".\"PlanItem\" (\"workOrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanItem_workOrderId_idx_136dd311\" exists on \"PlanItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanItem_workOrderId_idx_136dd311\"",
+          "i",
+          "I",
+          "\"public\".\"PlanItem\"",
+          "btree",
+          "[\"workOrderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanSection.PlanSection_parentId_idx_6a68f597",
+    "label": "Create index \"PlanSection_parentId_idx_6a68f597\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanSection_parentId_idx_6a68f597",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanSection_parentId_idx_6a68f597\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_parentId_idx_6a68f597\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanSection_parentId_idx_6a68f597\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanSection_parentId_idx_6a68f597\"",
+        "sql": "CREATE INDEX \"PlanSection_parentId_idx_6a68f597\" ON \"public\".\"PlanSection\" (\"parentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanSection_parentId_idx_6a68f597\" exists on \"PlanSection\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_parentId_idx_6a68f597\"",
+          "i",
+          "I",
+          "\"public\".\"PlanSection\"",
+          "btree",
+          "[\"parentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanSection.PlanSection_parentId_sortOrder_idx_3d693f96",
+    "label": "Create index \"PlanSection_parentId_sortOrder_idx_3d693f96\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanSection_parentId_sortOrder_idx_3d693f96",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanSection_parentId_sortOrder_idx_3d693f96\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_parentId_sortOrder_idx_3d693f96\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanSection_parentId_sortOrder_idx_3d693f96\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanSection_parentId_sortOrder_idx_3d693f96\"",
+        "sql": "CREATE INDEX \"PlanSection_parentId_sortOrder_idx_3d693f96\" ON \"public\".\"PlanSection\" (\"parentId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanSection_parentId_sortOrder_idx_3d693f96\" exists on \"PlanSection\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_parentId_sortOrder_idx_3d693f96\"",
+          "i",
+          "I",
+          "\"public\".\"PlanSection\"",
+          "btree",
+          "[\"parentId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanSection.PlanSection_planId_idx_5b32079a",
+    "label": "Create index \"PlanSection_planId_idx_5b32079a\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanSection_planId_idx_5b32079a",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanSection_planId_idx_5b32079a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_planId_idx_5b32079a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanSection_planId_idx_5b32079a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanSection_planId_idx_5b32079a\"",
+        "sql": "CREATE INDEX \"PlanSection_planId_idx_5b32079a\" ON \"public\".\"PlanSection\" (\"planId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanSection_planId_idx_5b32079a\" exists on \"PlanSection\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_planId_idx_5b32079a\"",
+          "i",
+          "I",
+          "\"public\".\"PlanSection\"",
+          "btree",
+          "[\"planId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanSection.PlanSection_planId_sortOrder_idx_d47cc6ce",
+    "label": "Create index \"PlanSection_planId_sortOrder_idx_d47cc6ce\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanSection_planId_sortOrder_idx_d47cc6ce",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanSection_planId_sortOrder_idx_d47cc6ce\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_planId_sortOrder_idx_d47cc6ce\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanSection_planId_sortOrder_idx_d47cc6ce\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanSection_planId_sortOrder_idx_d47cc6ce\"",
+        "sql": "CREATE INDEX \"PlanSection_planId_sortOrder_idx_d47cc6ce\" ON \"public\".\"PlanSection\" (\"planId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanSection_planId_sortOrder_idx_d47cc6ce\" exists on \"PlanSection\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_planId_sortOrder_idx_d47cc6ce\"",
+          "i",
+          "I",
+          "\"public\".\"PlanSection\"",
+          "btree",
+          "[\"planId\",\"sortOrder\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Post.Post_authorId_idx_e47547ed",
+    "label": "Create index \"Post_authorId_idx_e47547ed\" on \"Post\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Post_authorId_idx_e47547ed",
+        "table": "Post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Post_authorId_idx_e47547ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Post_authorId_idx_e47547ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Post_authorId_idx_e47547ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Post_authorId_idx_e47547ed\"",
+        "sql": "CREATE INDEX \"Post_authorId_idx_e47547ed\" ON \"public\".\"Post\" (\"authorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Post_authorId_idx_e47547ed\" exists on \"Post\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Post_authorId_idx_e47547ed\"",
+          "i",
+          "I",
+          "\"public\".\"Post\"",
+          "btree",
+          "[\"authorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ScheduleSlot.ScheduleSlot_executionDate_idx_49c9f5ea",
+    "label": "Create index \"ScheduleSlot_executionDate_idx_49c9f5ea\" on \"ScheduleSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ScheduleSlot_executionDate_idx_49c9f5ea",
+        "table": "ScheduleSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ScheduleSlot_executionDate_idx_49c9f5ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_executionDate_idx_49c9f5ea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ScheduleSlot_executionDate_idx_49c9f5ea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ScheduleSlot_executionDate_idx_49c9f5ea\"",
+        "sql": "CREATE INDEX \"ScheduleSlot_executionDate_idx_49c9f5ea\" ON \"public\".\"ScheduleSlot\" (\"executionDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ScheduleSlot_executionDate_idx_49c9f5ea\" exists on \"ScheduleSlot\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_executionDate_idx_49c9f5ea\"",
+          "i",
+          "I",
+          "\"public\".\"ScheduleSlot\"",
+          "btree",
+          "[\"executionDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ScheduleSlot.ScheduleSlot_planItemId_executionDate_idx_3c23ce83",
+    "label": "Create index \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\" on \"ScheduleSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ScheduleSlot_planItemId_executionDate_idx_3c23ce83",
+        "table": "ScheduleSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\"",
+        "sql": "CREATE INDEX \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\" ON \"public\".\"ScheduleSlot\" (\"planItemId\", \"executionDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\" exists on \"ScheduleSlot\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_planItemId_executionDate_idx_3c23ce83\"",
+          "i",
+          "I",
+          "\"public\".\"ScheduleSlot\"",
+          "btree",
+          "[\"planItemId\",\"executionDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ScheduleSlot.ScheduleSlot_planItemId_idx_c9fb8d06",
+    "label": "Create index \"ScheduleSlot_planItemId_idx_c9fb8d06\" on \"ScheduleSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ScheduleSlot_planItemId_idx_c9fb8d06",
+        "table": "ScheduleSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ScheduleSlot_planItemId_idx_c9fb8d06\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_planItemId_idx_c9fb8d06\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ScheduleSlot_planItemId_idx_c9fb8d06\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ScheduleSlot_planItemId_idx_c9fb8d06\"",
+        "sql": "CREATE INDEX \"ScheduleSlot_planItemId_idx_c9fb8d06\" ON \"public\".\"ScheduleSlot\" (\"planItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ScheduleSlot_planItemId_idx_c9fb8d06\" exists on \"ScheduleSlot\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ScheduleSlot_planItemId_idx_c9fb8d06\"",
+          "i",
+          "I",
+          "\"public\".\"ScheduleSlot\"",
+          "btree",
+          "[\"planItemId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WorkOrder.WorkOrder_functionalLocation_idx_09f29875",
+    "label": "Create index \"WorkOrder_functionalLocation_idx_09f29875\" on \"WorkOrder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WorkOrder_functionalLocation_idx_09f29875",
+        "table": "WorkOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WorkOrder_functionalLocation_idx_09f29875\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WorkOrder_functionalLocation_idx_09f29875\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WorkOrder_functionalLocation_idx_09f29875\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WorkOrder_functionalLocation_idx_09f29875\"",
+        "sql": "CREATE INDEX \"WorkOrder_functionalLocation_idx_09f29875\" ON \"public\".\"WorkOrder\" (\"functionalLocation\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WorkOrder_functionalLocation_idx_09f29875\" exists on \"WorkOrder\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WorkOrder_functionalLocation_idx_09f29875\"",
+          "i",
+          "I",
+          "\"public\".\"WorkOrder\"",
+          "btree",
+          "[\"functionalLocation\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanAssignment.PlanAssignment_employeeId_fkey",
+    "label": "Add foreign key \"PlanAssignment_employeeId_fkey\" on \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanAssignment_employeeId_fkey",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanAssignment_employeeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanAssignment_employeeId_fkey",
+          "public",
+          "\"public\".\"PlanAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanAssignment_employeeId_fkey\" on \"PlanAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanAssignment_employeeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanAssignment\"\nADD CONSTRAINT \"PlanAssignment_employeeId_fkey\"\nFOREIGN KEY (\"employeeId\")\nREFERENCES \"public\".\"Employee\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanAssignment_employeeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanAssignment_employeeId_fkey",
+          "public",
+          "\"public\".\"PlanAssignment\"",
+          "f",
+          "[\"employeeId\"]",
+          "\"public\".\"Employee\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanAssignment.PlanAssignment_planItemId_fkey",
+    "label": "Add foreign key \"PlanAssignment_planItemId_fkey\" on \"PlanAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanAssignment_planItemId_fkey",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanAssignment_planItemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_fkey",
+          "public",
+          "\"public\".\"PlanAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanAssignment_planItemId_fkey\" on \"PlanAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanAssignment_planItemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanAssignment\"\nADD CONSTRAINT \"PlanAssignment_planItemId_fkey\"\nFOREIGN KEY (\"planItemId\")\nREFERENCES \"public\".\"PlanItem\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanAssignment_planItemId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_fkey",
+          "public",
+          "\"public\".\"PlanAssignment\"",
+          "f",
+          "[\"planItemId\"]",
+          "\"public\".\"PlanItem\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanItem.PlanItem_planId_fkey",
+    "label": "Add foreign key \"PlanItem_planId_fkey\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanItem_planId_fkey",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanItem_planId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanItem_planId_fkey",
+          "public",
+          "\"public\".\"PlanItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanItem_planId_fkey\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanItem_planId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\"\nADD CONSTRAINT \"PlanItem_planId_fkey\"\nFOREIGN KEY (\"planId\")\nREFERENCES \"public\".\"MaintenancePlan\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanItem_planId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanItem_planId_fkey",
+          "public",
+          "\"public\".\"PlanItem\"",
+          "f",
+          "[\"planId\"]",
+          "\"public\".\"MaintenancePlan\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanItem.PlanItem_sectionId_fkey",
+    "label": "Add foreign key \"PlanItem_sectionId_fkey\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanItem_sectionId_fkey",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanItem_sectionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanItem_sectionId_fkey",
+          "public",
+          "\"public\".\"PlanItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanItem_sectionId_fkey\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanItem_sectionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\"\nADD CONSTRAINT \"PlanItem_sectionId_fkey\"\nFOREIGN KEY (\"sectionId\")\nREFERENCES \"public\".\"PlanSection\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanItem_sectionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanItem_sectionId_fkey",
+          "public",
+          "\"public\".\"PlanItem\"",
+          "f",
+          "[\"sectionId\"]",
+          "\"public\".\"PlanSection\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanItem.PlanItem_workOrderId_fkey",
+    "label": "Add foreign key \"PlanItem_workOrderId_fkey\" on \"PlanItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanItem_workOrderId_fkey",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanItem_workOrderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanItem_workOrderId_fkey",
+          "public",
+          "\"public\".\"PlanItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanItem_workOrderId_fkey\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanItem_workOrderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\"\nADD CONSTRAINT \"PlanItem_workOrderId_fkey\"\nFOREIGN KEY (\"workOrderId\")\nREFERENCES \"public\".\"WorkOrder\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanItem_workOrderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanItem_workOrderId_fkey",
+          "public",
+          "\"public\".\"PlanItem\"",
+          "f",
+          "[\"workOrderId\"]",
+          "\"public\".\"WorkOrder\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanSection.PlanSection_parentId_fkey",
+    "label": "Add foreign key \"PlanSection_parentId_fkey\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanSection_parentId_fkey",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanSection_parentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanSection_parentId_fkey",
+          "public",
+          "\"public\".\"PlanSection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanSection_parentId_fkey\" on \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanSection_parentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanSection\"\nADD CONSTRAINT \"PlanSection_parentId_fkey\"\nFOREIGN KEY (\"parentId\")\nREFERENCES \"public\".\"PlanSection\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanSection_parentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanSection_parentId_fkey",
+          "public",
+          "\"public\".\"PlanSection\"",
+          "f",
+          "[\"parentId\"]",
+          "\"public\".\"PlanSection\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanSection.PlanSection_planId_fkey",
+    "label": "Add foreign key \"PlanSection_planId_fkey\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanSection_planId_fkey",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanSection_planId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanSection_planId_fkey",
+          "public",
+          "\"public\".\"PlanSection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanSection_planId_fkey\" on \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanSection_planId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanSection\"\nADD CONSTRAINT \"PlanSection_planId_fkey\"\nFOREIGN KEY (\"planId\")\nREFERENCES \"public\".\"MaintenancePlan\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanSection_planId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanSection_planId_fkey",
+          "public",
+          "\"public\".\"PlanSection\"",
+          "f",
+          "[\"planId\"]",
+          "\"public\".\"MaintenancePlan\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Post.Post_authorId_fkey",
+    "label": "Add foreign key \"Post_authorId_fkey\" on \"Post\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Post_authorId_fkey",
+        "table": "Post"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Post_authorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Post_authorId_fkey",
+          "public",
+          "\"public\".\"Post\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Post_authorId_fkey\" on \"Post\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Post_authorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Post\"\nADD CONSTRAINT \"Post_authorId_fkey\"\nFOREIGN KEY (\"authorId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Post_authorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Post_authorId_fkey",
+          "public",
+          "\"public\".\"Post\"",
+          "f",
+          "[\"authorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ScheduleSlot.ScheduleSlot_planItemId_fkey",
+    "label": "Add foreign key \"ScheduleSlot_planItemId_fkey\" on \"ScheduleSlot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ScheduleSlot_planItemId_fkey",
+        "table": "ScheduleSlot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ScheduleSlot_planItemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ScheduleSlot_planItemId_fkey",
+          "public",
+          "\"public\".\"ScheduleSlot\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ScheduleSlot_planItemId_fkey\" on \"ScheduleSlot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ScheduleSlot_planItemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ScheduleSlot\"\nADD CONSTRAINT \"ScheduleSlot_planItemId_fkey\"\nFOREIGN KEY (\"planItemId\")\nREFERENCES \"public\".\"PlanItem\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ScheduleSlot_planItemId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ScheduleSlot_planItemId_fkey",
+          "public",
+          "\"public\".\"ScheduleSlot\"",
+          "f",
+          "[\"planItemId\"]",
+          "\"public\".\"PlanItem\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
