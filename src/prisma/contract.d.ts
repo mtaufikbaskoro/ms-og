@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2df3f10db7bb0c8e4fe0a612d0486e38c96d09f615703ecb2d638fbe599c6b93'>;
+  StorageHashBase<'0ab325ea535bfd810c7da2f795ecdc5dd574eef2f6a38e3f1571e6c3fb44d585'>;
 export type ExecutionHash =
   ExecutionHashBase<'2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439'>;
 export type ProfileHash =
@@ -358,7 +358,8 @@ export namespace Models {
     position: FieldOutputTypes['public']['Employee']['position'];
     updatedAt: FieldOutputTypes['public']['Employee']['updatedAt'];
     assignments: public_PlanAssignment[];
-    readonly [RelationKeys]?: 'assignments';
+    ledSections: public_PlanSection[];
+    readonly [RelationKeys]?: 'assignments' | 'ledSections';
   };
   export type public_MaintenancePlan = {
     createdAt: FieldOutputTypes['public']['MaintenancePlan']['createdAt'];
@@ -393,8 +394,6 @@ export namespace Models {
     functionalLocation: FieldOutputTypes['public']['PlanItem']['functionalLocation'];
     id: FieldOutputTypes['public']['PlanItem']['id'];
     isAdditional: FieldOutputTypes['public']['PlanItem']['isAdditional'];
-    manpower: FieldOutputTypes['public']['PlanItem']['manpower'];
-    manpowerUnit: FieldOutputTypes['public']['PlanItem']['manpowerUnit'];
     notes: FieldOutputTypes['public']['PlanItem']['notes'];
     planId: FieldOutputTypes['public']['PlanItem']['planId'];
     sectionId: FieldOutputTypes['public']['PlanItem']['sectionId'];
@@ -414,12 +413,14 @@ export namespace Models {
     parentId: FieldOutputTypes['public']['PlanSection']['parentId'];
     planId: FieldOutputTypes['public']['PlanSection']['planId'];
     sortOrder: FieldOutputTypes['public']['PlanSection']['sortOrder'];
+    teamLeaderId: FieldOutputTypes['public']['PlanSection']['teamLeaderId'];
     type: FieldOutputTypes['public']['PlanSection']['type'];
     children: public_PlanSection[];
     items: public_PlanItem[];
     parent: public_PlanSection | null;
     plan: public_MaintenancePlan;
-    readonly [RelationKeys]?: 'children' | 'items' | 'parent' | 'plan';
+    teamLeader: public_Employee | null;
+    readonly [RelationKeys]?: 'children' | 'items' | 'parent' | 'plan' | 'teamLeader';
   };
   export type public_Post = {
     authorId: FieldOutputTypes['public']['Post']['authorId'];
@@ -698,6 +699,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['planItemId', 'employeeId', 'role'] },
+                { readonly columns: readonly ['planItemId', 'role'] },
               ];
               indexes: readonly [
                 {
@@ -793,18 +795,6 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
-                  readonly many: false;
-                };
-                readonly manpower: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly manpowerUnit: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly notes: {
@@ -958,6 +948,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly teamLeaderId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly type: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -992,6 +988,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['planId', 'sortOrder'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'PlanSection_teamLeaderId_idx_1d5c7be0';
+                  readonly prefix: 'PlanSection_teamLeaderId_idx';
+                  readonly columns: readonly ['teamLeaderId'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -1015,6 +1017,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'MaintenancePlan';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'PlanSection';
+                    readonly columns: readonly ['teamLeaderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Employee';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1478,6 +1492,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['employeeId'];
                 };
               };
+              readonly ledSections: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PlanSection';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['teamLeaderId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Employee';
@@ -1681,14 +1706,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
-              readonly manpower: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly manpowerUnit: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly notes: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1789,8 +1806,6 @@ type ContractBase = Omit<
                 readonly functionalLocation: { readonly column: 'functionalLocation' };
                 readonly id: { readonly column: 'id' };
                 readonly isAdditional: { readonly column: 'isAdditional' };
-                readonly manpower: { readonly column: 'manpower' };
-                readonly manpowerUnit: { readonly column: 'manpowerUnit' };
                 readonly notes: { readonly column: 'notes' };
                 readonly planId: { readonly column: 'planId' };
                 readonly sectionId: { readonly column: 'sectionId' };
@@ -1821,6 +1836,10 @@ type ContractBase = Omit<
               readonly sortOrder: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly teamLeaderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly type: {
                 readonly nullable: false;
@@ -1874,6 +1893,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly teamLeader: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Employee';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['teamLeaderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'PlanSection';
@@ -1884,6 +1915,7 @@ type ContractBase = Omit<
                 readonly parentId: { readonly column: 'parentId' };
                 readonly planId: { readonly column: 'planId' };
                 readonly sortOrder: { readonly column: 'sortOrder' };
+                readonly teamLeaderId: { readonly column: 'teamLeaderId' };
                 readonly type: { readonly column: 'type' };
               };
             };

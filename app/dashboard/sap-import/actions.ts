@@ -103,7 +103,7 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
         const item = await tx.orm.public.PlanItem.create({
           planId, sectionId, workOrderId: workOrder.id, sortOrder: itemsByOrderId.size,
           customTitle: null, description: row.description, functionalLocation: row.location || null,
-          durationMinutes: routine?.durationMinutes ?? null, manpower: null, manpowerUnit: null,
+          durationMinutes: routine?.durationMinutes ?? null,
           isAdditional: false, notes: null,
         });
         itemsByOrderId.set(workOrder.id, item);

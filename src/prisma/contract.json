@@ -198,6 +198,21 @@
                   "model": "PlanAssignment",
                   "namespace": "public"
                 }
+              },
+              "ledSections": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "teamLeaderId"
+                  ]
+                },
+                "to": {
+                  "model": "PlanSection",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -539,20 +554,6 @@
                   "kind": "scalar"
                 }
               },
-              "manpower": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "manpowerUnit": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "notes": {
                 "nullable": true,
                 "type": {
@@ -702,12 +703,6 @@
                 "isAdditional": {
                   "column": "isAdditional"
                 },
-                "manpower": {
-                  "column": "manpower"
-                },
-                "manpowerUnit": {
-                  "column": "manpowerUnit"
-                },
                 "notes": {
                   "column": "notes"
                 },
@@ -765,6 +760,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "teamLeaderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -844,6 +846,22 @@
                   "model": "MaintenancePlan",
                   "namespace": "public"
                 }
+              },
+              "teamLeader": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "teamLeaderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Employee",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -862,6 +880,9 @@
                 },
                 "sortOrder": {
                   "column": "sortOrder"
+                },
+                "teamLeaderId": {
+                  "column": "teamLeaderId"
                 },
                 "type": {
                   "column": "type"
@@ -1692,6 +1713,12 @@
                     "employeeId",
                     "role"
                   ]
+                },
+                {
+                  "columns": [
+                    "planItemId",
+                    "role"
+                  ]
                 }
               ]
             },
@@ -1738,16 +1765,6 @@
                     "value": false
                   },
                   "nullable": false
-                },
-                "manpower": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": true
-                },
-                "manpowerUnit": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
                 },
                 "notes": {
                   "codecId": "pg/text@1",
@@ -1945,6 +1962,11 @@
                   },
                   "nullable": false
                 },
+                "teamLeaderId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "type": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1997,6 +2019,26 @@
                     "namespaceId": "public",
                     "tableName": "MaintenancePlan"
                   }
+                },
+                {
+                  "index": {
+                    "name": "PlanSection_teamLeaderId_idx_1d5c7be0"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "teamLeaderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PlanSection"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Employee"
+                  }
                 }
               ],
               "indexes": [
@@ -2032,6 +2074,14 @@
                   ],
                   "name": "PlanSection_planId_sortOrder_idx_d47cc6ce",
                   "prefix": "PlanSection_planId_sortOrder_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "teamLeaderId"
+                  ],
+                  "name": "PlanSection_teamLeaderId_idx_1d5c7be0",
+                  "prefix": "PlanSection_teamLeaderId_idx",
                   "unique": false
                 }
               ],
@@ -2484,7 +2534,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2df3f10db7bb0c8e4fe0a612d0486e38c96d09f615703ecb2d638fbe599c6b93"
+    "storageHash": "0ab325ea535bfd810c7da2f795ecdc5dd574eef2f6a38e3f1571e6c3fb44d585"
   },
   "execution": {
     "executionHash": "2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439",

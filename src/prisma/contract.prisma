@@ -40,6 +40,7 @@ model Employee {
   department   String?
   isActive     Boolean              @default(true)
   assignments  PlanAssignment[]
+  ledSections  PlanSection[]
   createdAt    temporal.CreatedAt
   updatedAt    temporal.UpdatedAt
 }
@@ -73,6 +74,8 @@ model PlanSection {
   parent    PlanSection? @relation("SectionTree", fields: [parentId], references: [id], onDelete: SetNull)
   children  PlanSection[] @relation("SectionTree")
   items     PlanItem[]
+  teamLeader Employee?   @relation(fields: [teamLeaderId], references: [id], onDelete: SetNull)
+  teamLeaderId Uuid?
 
   @@unique([planId, parentId, name])
   @@index([planId, sortOrder])
@@ -116,8 +119,6 @@ model PlanItem {
   description        String?
   functionalLocation String?
   durationMinutes    Int?
-  manpower           Int?
-  manpowerUnit       String?
   isAdditional       Boolean     @default(false)
   notes              String?
   plan               MaintenancePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
@@ -143,6 +144,7 @@ model PlanAssignment {
   employee   Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
 
   @@unique([planItemId, employeeId, role])
+  @@unique([planItemId, role])
   @@index([employeeId])
   @@index([planItemId, sortOrder])
 }
