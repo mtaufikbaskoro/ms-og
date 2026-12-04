@@ -28,6 +28,10 @@
       "model": "Post",
       "namespace": "public"
     },
+    "RoutineMaster": {
+      "model": "RoutineMaster",
+      "namespace": "public"
+    },
     "ScheduleSlot": {
       "model": "ScheduleSlot",
       "namespace": "public"
@@ -959,6 +963,93 @@
               },
               "namespaceId": "public",
               "table": "Post"
+            }
+          },
+          "RoutineMaster": {
+            "fields": {
+              "area": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "durationHours": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "durationMinutes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "functionalLocation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "area": {
+                  "column": "area"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "durationHours": {
+                  "column": "durationHours"
+                },
+                "durationMinutes": {
+                  "column": "durationMinutes"
+                },
+                "functionalLocation": {
+                  "column": "functionalLocation"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "RoutineMaster"
             }
           },
           "ScheduleSlot": {
@@ -2044,6 +2135,74 @@
               },
               "uniques": []
             },
+            "RoutineMaster": {
+              "columns": {
+                "area": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "durationHours": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "durationMinutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "functionalLocation": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "area"
+                  ],
+                  "name": "RoutineMaster_area_idx_07b38026",
+                  "prefix": "RoutineMaster_area_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "functionalLocation"
+                  ]
+                }
+              ]
+            },
             "ScheduleSlot": {
               "columns": {
                 "actualEnd": {
@@ -2325,10 +2484,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0e761eb47dd7f3f6754aebdb295861bc8cbbe8d364745263ec2ae197e632ba82"
+    "storageHash": "2df3f10db7bb0c8e4fe0a612d0486e38c96d09f615703ecb2d638fbe599c6b93"
   },
   "execution": {
-    "executionHash": "74f836f69ce2686e5a9df7f7b81812f3d28da62af8cde3ebf2d27b502d418c66",
+    "executionHash": "2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439",
     "mutations": {
       "defaults": [
         {
@@ -2522,6 +2681,52 @@
           },
           "ref": {
             "entry": "Post",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "RoutineMaster",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "RoutineMaster",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "RoutineMaster",
             "field": "updatedAt",
             "namespace": "public"
           }

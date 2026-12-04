@@ -94,6 +94,18 @@ model WorkOrder {
   @@index([functionalLocation])
 }
 
+model RoutineMaster {
+  id                 Uuid   @id @onCreate(uuid(7))
+  functionalLocation String @unique
+  area               String
+  durationHours      Float?
+  durationMinutes    Int?
+  createdAt          temporal.CreatedAt
+  updatedAt          temporal.UpdatedAt
+
+  @@index([area])
+}
+
 model PlanItem {
   id                 Uuid        @id @onCreate(uuid(7))
   planId             Uuid

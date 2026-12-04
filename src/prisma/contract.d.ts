@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0e761eb47dd7f3f6754aebdb295861bc8cbbe8d364745263ec2ae197e632ba82'>;
+  StorageHashBase<'2df3f10db7bb0c8e4fe0a612d0486e38c96d09f615703ecb2d638fbe599c6b93'>;
 export type ExecutionHash =
-  ExecutionHashBase<'74f836f69ce2686e5a9df7f7b81812f3d28da62af8cde3ebf2d27b502d418c66'>;
+  ExecutionHashBase<'2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -431,6 +431,16 @@ export namespace Models {
     author: public_User;
     readonly [RelationKeys]?: 'author';
   };
+  export type public_RoutineMaster = {
+    area: FieldOutputTypes['public']['RoutineMaster']['area'];
+    createdAt: FieldOutputTypes['public']['RoutineMaster']['createdAt'];
+    durationHours: FieldOutputTypes['public']['RoutineMaster']['durationHours'];
+    durationMinutes: FieldOutputTypes['public']['RoutineMaster']['durationMinutes'];
+    functionalLocation: FieldOutputTypes['public']['RoutineMaster']['functionalLocation'];
+    id: FieldOutputTypes['public']['RoutineMaster']['id'];
+    updatedAt: FieldOutputTypes['public']['RoutineMaster']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_ScheduleSlot = {
     actualEnd: FieldOutputTypes['public']['ScheduleSlot']['actualEnd'];
     actualStart: FieldOutputTypes['public']['ScheduleSlot']['actualStart'];
@@ -476,6 +486,7 @@ export declare const models: {
     PlanItem: Models.public_PlanItem;
     PlanSection: Models.public_PlanSection;
     Post: Models.public_Post;
+    RoutineMaster: Models.public_RoutineMaster;
     ScheduleSlot: Models.public_ScheduleSlot;
     User: Models.public_User;
     WorkOrder: Models.public_WorkOrder;
@@ -1080,6 +1091,65 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly RoutineMaster: {
+              columns: {
+                readonly area: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly durationHours: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly durationMinutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly functionalLocation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['functionalLocation'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'RoutineMaster_area_idx_07b38026';
+                  readonly prefix: 'RoutineMaster_area_idx';
+                  readonly columns: readonly ['area'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly ScheduleSlot: {
               columns: {
                 readonly actualEnd: {
@@ -1338,6 +1408,10 @@ type ContractBase = Omit<
       readonly model: 'PlanSection';
     };
     readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
+    readonly RoutineMaster: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'RoutineMaster';
+    };
     readonly ScheduleSlot: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ScheduleSlot';
@@ -1873,6 +1947,60 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly RoutineMaster: {
+            readonly fields: {
+              readonly area: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly durationHours: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly durationMinutes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly functionalLocation: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'RoutineMaster';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly area: { readonly column: 'area' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly durationHours: { readonly column: 'durationHours' };
+                readonly durationMinutes: { readonly column: 'durationMinutes' };
+                readonly functionalLocation: { readonly column: 'functionalLocation' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly ScheduleSlot: {
             readonly fields: {
               readonly actualEnd: {
@@ -2313,6 +2441,43 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Post';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RoutineMaster';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'RoutineMaster';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'RoutineMaster';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

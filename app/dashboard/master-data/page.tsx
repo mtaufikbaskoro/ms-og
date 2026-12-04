@@ -11,5 +11,5 @@ export default async function Page() {
   await connection();
   if (!(await hasDashboardAccess())) redirect("/");
   const data = await listMasterData();
-  return <MasterDataPage initialEmployees={data.employees} initialOrders={data.workOrders} />;
+  return <MasterDataPage initialEmployees={data.employees} initialOrders={data.workOrders} initialRoutines={data.routines} />;
 }
