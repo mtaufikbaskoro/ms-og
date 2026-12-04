@@ -28,6 +28,17 @@ export type RoutineRecord = {
   durationMinutes: number | null;
 };
 
+export type PlanRecord = {
+  id: string;
+  title: string;
+  weekNumber: number;
+  year: number;
+  startDate: string;
+  endDate: string;
+  status: string;
+  notes: string | null;
+};
+
 async function requireAccess() {
   if (!(await hasDashboardAccess())) throw new Error("Unauthorized");
 }
@@ -40,6 +51,55 @@ export async function listMasterData() {
     db.orm.public.RoutineMaster.all(),
   ]);
   return { employees, workOrders, routines };
+}
+
+export async function listPlans() {
+  await requireAccess();
+  return db.orm.public.MaintenancePlan.all();
+}
+
+function isoWeekDates(year: number, weekNumber: number) {
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const weekday = jan4.getUTCDay() || 7;
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - weekday + 1 + (weekNumber - 1) * 7);
+  const thursday = new Date(monday);
+  thursday.setUTCDate(monday.getUTCDate() + 3);
+  if (thursday.getUTCFullYear() !== year) return null;
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  return { monday, sunday };
+}
+
+export async function savePlan(input: Omit<PlanRecord, "id" | "status"> & { id?: string }) {
+  await requireAccess();
+  const title = input.title.trim();
+  if (!title) throw new Error("Plan title is required.");
+  if (!Number.isInteger(input.year) || input.year < 2000 || input.year > 2200) throw new Error("Enter a valid plan year.");
+  if (!Number.isInteger(input.weekNumber) || input.weekNumber < 1 || input.weekNumber > 53) throw new Error("ISO week must be between 1 and 53.");
+  const expected = isoWeekDates(input.year, input.weekNumber);
+  if (!expected) throw new Error(`Week ${input.weekNumber} does not exist in ${input.year}.`);
+  const startDate = typeof input.startDate === "string" ? input.startDate.slice(0, 10) : new Date(input.startDate).toISOString().slice(0, 10);
+  const endDate = typeof input.endDate === "string" ? input.endDate.slice(0, 10) : new Date(input.endDate).toISOString().slice(0, 10);
+  const isoDate = (value: Date) => value.toISOString().slice(0, 10);
+  if (startDate !== isoDate(expected.monday) || endDate !== isoDate(expected.sunday)) {
+    throw new Error(`Dates must match ISO week ${input.weekNumber}: ${isoDate(expected.monday)} to ${isoDate(expected.sunday)}.`);
+  }
+  const values = { title, weekNumber: input.weekNumber, year: input.year, startDate, endDate, notes: input.notes?.trim() || null };
+  if (input.id) {
+    const record = await db.orm.public.MaintenancePlan.where({ id: input.id }).update(values);
+    if (!record) throw new Error("Plan not found.");
+    return record;
+  }
+  return db.orm.public.MaintenancePlan.create(values);
+}
+
+export async function deletePlan(id: string) {
+  await requireAccess();
+  const plan = await db.orm.public.MaintenancePlan.where({ id }).first();
+  if (!plan) throw new Error("Plan not found.");
+  if (plan.status !== "DRAFT") throw new Error("Only draft plans can be deleted.");
+  await db.orm.public.MaintenancePlan.where({ id }).delete();
 }
 
 export async function saveRoutine(input: Omit<RoutineRecord, "id"> & { id?: string }) {
