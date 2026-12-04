@@ -1,4 +1,5 @@
 import { signOut } from "@/app/actions";
+import { DashboardSidebar } from "@/components/shared/dashboard-sidebar";
 
 const projects = [
   { name: "Website redesign", detail: "Marketing site · Updated 2 hours ago", status: "In progress", tone: "bg-amber-100 text-amber-800", initials: "WR", color: "bg-violet-100 text-violet-700", progress: 72 },
@@ -13,16 +14,7 @@ function Mark({ children }: { children: React.ReactNode }) {
 export function Dashboard() {
   return (
     <div className="min-h-screen bg-[#f7f8fa] text-slate-900">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
-        <a href="#overview" className="flex items-center gap-3 px-2"><Mark>M</Mark><span className="text-sm font-bold tracking-wide">MS / OG</span></a>
-        <p className="mb-3 mt-11 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Workspace</p>
-        <nav aria-label="Main navigation" className="space-y-1">
-          <a href="#overview" className="flex items-center gap-3 rounded-xl bg-slate-100 px-3 py-2.5 text-sm font-medium text-slate-900"><span className="text-base">◫</span> Overview</a>
-          <a href="#projects" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"><span className="text-base">▦</span> Projects <span className="ml-auto text-xs text-slate-400">8</span></a>
-          <a href="#activity" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 transition hover:bg-slate-50 hover:text-slate-900"><span className="text-base">◷</span> Activity</a>
-        </nav>
-        <div className="mt-auto rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-xs font-semibold">Your workspace</p><p className="mt-1 text-xs leading-5 text-slate-500">Everything is up to date. Keep your team moving.</p><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-200"><div className="h-full w-[68%] rounded-full bg-slate-900" /></div><p className="mt-2 text-[10px] text-slate-400">68% of this month’s goals</p></div>
-      </aside>
+        <DashboardSidebar active="overview" />
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-5 backdrop-blur sm:px-8">
