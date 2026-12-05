@@ -1,0 +1,310 @@
+[
+  {
+    "id": "dropColumn.PlanItem.manpower",
+    "label": "Drop column \"manpower\" from \"PlanItem\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "manpower",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"manpower\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanItem",
+          "manpower"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"manpower\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"manpower\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\" DROP COLUMN \"manpower\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"manpower\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanItem",
+          "manpower"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"manpower\" on \"PlanItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.PlanItem.manpowerUnit",
+    "label": "Drop column \"manpowerUnit\" from \"PlanItem\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "manpowerUnit",
+        "table": "PlanItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"manpowerUnit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanItem",
+          "manpowerUnit"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"manpowerUnit\" on \"PlanItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"manpowerUnit\"",
+        "sql": "ALTER TABLE \"public\".\"PlanItem\" DROP COLUMN \"manpowerUnit\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"manpowerUnit\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanItem",
+          "manpowerUnit"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"manpowerUnit\" on \"PlanItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.PlanSection.teamLeaderId",
+    "label": "Add column \"teamLeaderId\" to \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "teamLeaderId",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"teamLeaderId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanSection",
+          "teamLeaderId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"teamLeaderId\" on \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"teamLeaderId\"",
+        "sql": "ALTER TABLE \"public\".\"PlanSection\" ADD COLUMN \"teamLeaderId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"teamLeaderId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "PlanSection",
+          "teamLeaderId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"teamLeaderId\" on \"PlanSection\""
+        }
+      },
+      {
+        "description": "verify column \"teamLeaderId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "PlanSection",
+          "teamLeaderId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PlanAssignment.PlanAssignment_planItemId_role_key",
+    "label": "Add unique constraint on \"PlanAssignment\" (planItemId, role)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "PlanAssignment_planItemId_role_key",
+        "table": "PlanAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PlanAssignment_planItemId_role_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_role_key",
+          "public",
+          "\"public\".\"PlanAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"PlanAssignment_planItemId_role_key\" on \"PlanAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PlanAssignment_planItemId_role_key\"",
+        "sql": "ALTER TABLE \"public\".\"PlanAssignment\" ADD CONSTRAINT \"PlanAssignment_planItemId_role_key\" UNIQUE (\"planItemId\", \"role\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"PlanAssignment_planItemId_role_key\" exists on (planItemId, role)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "PlanAssignment_planItemId_role_key",
+          "public",
+          "\"public\".\"PlanAssignment\"",
+          "u",
+          "[\"planItemId\",\"role\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PlanSection.PlanSection_teamLeaderId_idx_1d5c7be0",
+    "label": "Create index \"PlanSection_teamLeaderId_idx_1d5c7be0\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "PlanSection_teamLeaderId_idx_1d5c7be0",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PlanSection_teamLeaderId_idx_1d5c7be0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_teamLeaderId_idx_1d5c7be0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PlanSection_teamLeaderId_idx_1d5c7be0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PlanSection_teamLeaderId_idx_1d5c7be0\"",
+        "sql": "CREATE INDEX \"PlanSection_teamLeaderId_idx_1d5c7be0\" ON \"public\".\"PlanSection\" (\"teamLeaderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PlanSection_teamLeaderId_idx_1d5c7be0\" exists on \"PlanSection\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"PlanSection_teamLeaderId_idx_1d5c7be0\"",
+          "i",
+          "I",
+          "\"public\".\"PlanSection\"",
+          "btree",
+          "[\"teamLeaderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PlanSection.PlanSection_teamLeaderId_fkey",
+    "label": "Add foreign key \"PlanSection_teamLeaderId_fkey\" on \"PlanSection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PlanSection_teamLeaderId_fkey",
+        "table": "PlanSection"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PlanSection_teamLeaderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PlanSection_teamLeaderId_fkey",
+          "public",
+          "\"public\".\"PlanSection\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PlanSection_teamLeaderId_fkey\" on \"PlanSection\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PlanSection_teamLeaderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PlanSection\"\nADD CONSTRAINT \"PlanSection_teamLeaderId_fkey\"\nFOREIGN KEY (\"teamLeaderId\")\nREFERENCES \"public\".\"Employee\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PlanSection_teamLeaderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PlanSection_teamLeaderId_fkey",
+          "public",
+          "\"public\".\"PlanSection\"",
+          "f",
+          "[\"teamLeaderId\"]",
+          "\"public\".\"Employee\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  }
+]

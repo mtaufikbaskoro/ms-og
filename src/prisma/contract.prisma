@@ -10,6 +10,163 @@ model User {
   updatedAt temporal.UpdatedAt
 }
 
+enum MaintenancePlanStatus {
+  DRAFT
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PlanSectionType {
+  AREA
+  LINE
+  TEAM
+  OTHER
+}
+
+enum PlanAssignmentRole {
+  TEAM_LEADER
+  EXECUTOR
+  SUPPORT
+  OTHER
+}
+
+model Employee {
+  id           Uuid                 @id @onCreate(uuid(7))
+  employeeNo   String               @unique
+  name         String
+  position     String?
+  department   String?
+  isActive     Boolean              @default(true)
+  assignments  PlanAssignment[]
+  ledSections  PlanSection[]
+  createdAt    temporal.CreatedAt
+  updatedAt    temporal.UpdatedAt
+}
+
+model MaintenancePlan {
+  id          Uuid                 @id @onCreate(uuid(7))
+  title       String
+  weekNumber  Int
+  year        Int
+  startDate   Date
+  endDate     Date
+  status      MaintenancePlanStatus @default(DRAFT)
+  notes       String?
+  sections    PlanSection[]
+  items       PlanItem[]
+  createdAt   temporal.CreatedAt
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([year, weekNumber])
+  @@index([status, year, weekNumber])
+}
+
+model PlanSection {
+  id        Uuid        @id @onCreate(uuid(7))
+  planId    Uuid
+  parentId  Uuid?
+  name      String
+  type      PlanSectionType
+  sortOrder Int         @default(0)
+  plan      MaintenancePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  parent    PlanSection? @relation("SectionTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  PlanSection[] @relation("SectionTree")
+  items     PlanItem[]
+  teamLeader Employee?   @relation(fields: [teamLeaderId], references: [id], onDelete: SetNull)
+  teamLeaderId Uuid?
+
+  @@unique([planId, parentId, name])
+  @@index([planId, sortOrder])
+  @@index([parentId, sortOrder])
+}
+
+model WorkOrder {
+  id                 Uuid       @id @onCreate(uuid(7))
+  number             String     @unique
+  type               String?
+  description        String
+  functionalLocation String?
+  durationMinutes    Int?
+  notes              String?
+  planItems          PlanItem[]
+  createdAt          temporal.CreatedAt
+  updatedAt          temporal.UpdatedAt
+
+  @@index([functionalLocation])
+}
+
+model RoutineMaster {
+  id                 Uuid   @id @onCreate(uuid(7))
+  functionalLocation String @unique
+  area               String
+  durationHours      Float?
+  durationMinutes    Int?
+  createdAt          temporal.CreatedAt
+  updatedAt          temporal.UpdatedAt
+
+  @@index([area])
+}
+
+model PlanItem {
+  id                 Uuid        @id @onCreate(uuid(7))
+  planId             Uuid
+  sectionId          Uuid?
+  workOrderId        Uuid?
+  sortOrder          Int         @default(0)
+  customTitle        String?
+  description        String?
+  functionalLocation String?
+  durationMinutes    Int?
+  basicStart         String?
+  basicFinish        String?
+  workOrderType      String?
+  isAdditional       Boolean     @default(false)
+  notes              String?
+  plan               MaintenancePlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  section            PlanSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  workOrder          WorkOrder?  @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  assignments        PlanAssignment[]
+  scheduleSlots      ScheduleSlot[]
+  createdAt          temporal.CreatedAt
+  updatedAt          temporal.UpdatedAt
+
+  @@unique([planId, workOrderId])
+  @@index([planId, sortOrder])
+  @@index([sectionId, sortOrder])
+}
+
+model PlanAssignment {
+  id         Uuid              @id @onCreate(uuid(7))
+  planItemId Uuid
+  employeeId Uuid
+  role       PlanAssignmentRole @default(EXECUTOR)
+  sortOrder  Int               @default(0)
+  planItem   PlanItem          @relation(fields: [planItemId], references: [id], onDelete: Cascade)
+  employee   Employee          @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@unique([planItemId, employeeId, role])
+  @@unique([planItemId, role])
+  @@index([employeeId])
+  @@index([planItemId, sortOrder])
+}
+
+model ScheduleSlot {
+  id            Uuid       @id @onCreate(uuid(7))
+  planItemId    Uuid
+  executionDate Date
+  startTime     Time?
+  endTime       Time?
+  actualStart   DateTime?
+  actualEnd     DateTime?
+  notes         String?
+  planItem      PlanItem   @relation(fields: [planItemId], references: [id], onDelete: Cascade)
+
+  @@index([planItemId, executionDate])
+  @@index([executionDate])
+}
+
 model Post {
   id        Int                @id @default(autoincrement())
   title     String
