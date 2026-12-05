@@ -44,7 +44,7 @@ export async function listPlansForReview() {
 
 export async function listReviewEmployees() {
   await requireAccess();
-  return (await db.orm.public.Employee.all()).filter((employee) => employee.isActive);
+  return (await db.orm.public.Employee.all()).filter((employee) => employee.isActive && !isTeamLeaderPosition(employee.position));
 }
 
 function isTeamLeaderPosition(position: string | null) {
@@ -120,6 +120,7 @@ export async function saveItemAssignments(planId: string, itemId: string, employ
   const employees = await db.orm.public.Employee.all();
   const chosen = uniqueIds.map((id) => employees.find((employee) => employee.id === id));
   if (chosen.some((employee) => !employee || !employee.isActive)) throw new Error("Choose an active employee.");
+  if (chosen.some((employee) => isTeamLeaderPosition(employee!.position))) throw new Error("Team leaders cannot be chosen as PIC Execution.");
   const current = await db.orm.public.PlanAssignment.all();
   for (const assignment of current.filter((value) => value.planItemId === itemId && value.role === "EXECUTOR")) await db.orm.public.PlanAssignment.where({ id: assignment.id }).delete();
   for (let index = 0; index < chosen.length; index++) {
