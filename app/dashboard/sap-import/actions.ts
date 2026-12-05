@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { hasDashboardAccess } from "@/app/actions";
 import { db } from "@/src/prisma/db";
 
@@ -121,5 +122,6 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
     }
   });
 
+  revalidatePath("/dashboard/plan-approval");
   return { outcomes, unmatchedLocations: [...new Set(valid.filter((r) => r.location && !routineByLocation.has(r.location.toUpperCase())).map((r) => r.location))] };
 }
