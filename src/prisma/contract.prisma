@@ -121,6 +121,7 @@ model PlanItem {
   durationMinutes    Int?
   basicStart         String?
   basicFinish        String?
+  workOrderType      String?
   isAdditional       Boolean     @default(false)
   notes              String?
   plan               MaintenancePlan @relation(fields: [planId], references: [id], onDelete: Cascade)

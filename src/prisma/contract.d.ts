@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f6148456c1687a5e9a54e060ea70d359d2af6613c389ccb2d58d183fc97a1ccf'>;
+  StorageHashBase<'2e15dde1cbf89883936228d2ae49cd258c874aa6bad253f79e228b5cb864d395'>;
 export type ExecutionHash =
   ExecutionHashBase<'2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439'>;
 export type ProfileHash =
@@ -402,6 +402,7 @@ export namespace Models {
     sortOrder: FieldOutputTypes['public']['PlanItem']['sortOrder'];
     updatedAt: FieldOutputTypes['public']['PlanItem']['updatedAt'];
     workOrderId: FieldOutputTypes['public']['PlanItem']['workOrderId'];
+    workOrderType: FieldOutputTypes['public']['PlanItem']['workOrderType'];
     assignments: public_PlanAssignment[];
     plan: public_MaintenancePlan;
     scheduleSlots: public_ScheduleSlot[];
@@ -849,6 +850,12 @@ type ContractBase = Omit<
                 readonly workOrderId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly workOrderType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -1756,6 +1763,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly workOrderType: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly assignments: {
@@ -1836,6 +1847,7 @@ type ContractBase = Omit<
                 readonly sortOrder: { readonly column: 'sortOrder' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly workOrderId: { readonly column: 'workOrderId' };
+                readonly workOrderType: { readonly column: 'workOrderType' };
               };
             };
           };

@@ -56,7 +56,7 @@ export async function listTeamLeaderCandidates() {
   return (await db.orm.public.Employee.all()).filter((employee) => employee.isActive && isTeamLeaderPosition(employee.position));
 }
 
-export async function updatePlanItem(planId: string, itemId: string, input: { sectionId: string | null; description: string; functionalLocation: string; durationMinutes: number | null; notes: string }) {
+export async function updatePlanItem(planId: string, itemId: string, input: { sectionId: string | null; description: string; workOrderType: string; functionalLocation: string; durationMinutes: number | null; notes: string }) {
   await requireAccess();
   const plan = await db.orm.public.MaintenancePlan.where({ id: planId }).first();
   const item = await db.orm.public.PlanItem.where({ id: itemId }).first();
@@ -68,10 +68,10 @@ export async function updatePlanItem(planId: string, itemId: string, input: { se
     const section = await db.orm.public.PlanSection.where({ id: input.sectionId }).first();
     if (!section || section.planId !== planId) throw new Error("Selected section does not belong to this plan.");
   }
-  return db.orm.public.PlanItem.where({ id: itemId }).update({ sectionId: input.sectionId, description, functionalLocation: input.functionalLocation.trim() || null, durationMinutes: input.durationMinutes, notes: input.notes.trim() || null });
+  return db.orm.public.PlanItem.where({ id: itemId }).update({ sectionId: input.sectionId, description, ...(item.isAdditional ? { workOrderType: input.workOrderType.trim() || null } : {}), functionalLocation: input.functionalLocation.trim() || null, durationMinutes: input.durationMinutes, notes: input.notes.trim() || null });
 }
 
-export async function addAdditionalItem(planId: string, input: { description: string; sectionId: string | null; functionalLocation: string; durationMinutes: number | null; notes: string }) {
+export async function addAdditionalItem(planId: string, input: { description: string; sectionId: string | null; workOrderType: string; functionalLocation: string; durationMinutes: number | null; notes: string }) {
   await requireAccess();
   const plan = await db.orm.public.MaintenancePlan.where({ id: planId }).first();
   if (!plan || plan.status !== "DRAFT") throw new Error("Additional work can only be added to a draft plan.");
@@ -83,7 +83,7 @@ export async function addAdditionalItem(planId: string, input: { description: st
   }
   if (input.durationMinutes !== null && (!Number.isInteger(input.durationMinutes) || input.durationMinutes < 1)) throw new Error("Duration must be a positive whole number of minutes.");
   const items = (await db.orm.public.PlanItem.all()).filter((item) => item.planId === planId);
-  return db.orm.public.PlanItem.create({ planId, sectionId: input.sectionId, workOrderId: null, sortOrder: items.length, customTitle: description, description, functionalLocation: input.functionalLocation.trim() || null, durationMinutes: input.durationMinutes, isAdditional: true, notes: input.notes.trim() || null });
+  return db.orm.public.PlanItem.create({ planId, sectionId: input.sectionId, workOrderId: null, sortOrder: items.length, customTitle: description, description, workOrderType: input.workOrderType.trim() || null, functionalLocation: input.functionalLocation.trim() || null, durationMinutes: input.durationMinutes, isAdditional: true, notes: input.notes.trim() || null });
 }
 
 export async function createPlanSection(planId: string, nameInput: string) {
@@ -156,6 +156,15 @@ export async function approvePlan(planId: string) {
   const items = (await db.orm.public.PlanItem.all()).filter((item) => item.planId === planId);
   if (!items.length || items.some((item) => !(item.customTitle || item.description || "").trim() || !item.sectionId)) throw new Error("Every work item needs a description and category before approval.");
   const updated = await db.orm.public.MaintenancePlan.where({ id: planId }).update({ status: "PLANNED" });
+  if (!updated) throw new Error("Could not update the plan status.");
+  return updated;
+}
+
+export async function revertPlanToDraft(planId: string) {
+  await requireAccess();
+  const plan = await db.orm.public.MaintenancePlan.where({ id: planId }).first();
+  if (!plan || plan.status !== "PLANNED") throw new Error("Only a planned plan can be reverted to draft.");
+  const updated = await db.orm.public.MaintenancePlan.where({ id: planId }).update({ status: "DRAFT" });
   if (!updated) throw new Error("Could not update the plan status.");
   return updated;
 }

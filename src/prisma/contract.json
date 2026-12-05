@@ -612,6 +612,13 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "workOrderType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -740,6 +747,9 @@
                 },
                 "workOrderId": {
                   "column": "workOrderId"
+                },
+                "workOrderType": {
+                  "column": "workOrderType"
                 }
               },
               "namespaceId": "public",
@@ -1832,6 +1842,11 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
+                },
+                "workOrderType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -2564,7 +2579,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f6148456c1687a5e9a54e060ea70d359d2af6613c389ccb2d58d183fc97a1ccf"
+    "storageHash": "2e15dde1cbf89883936228d2ae49cd258c874aa6bad253f79e228b5cb864d395"
   },
   "execution": {
     "executionHash": "2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439",
