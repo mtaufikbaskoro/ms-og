@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0ab325ea535bfd810c7da2f795ecdc5dd574eef2f6a38e3f1571e6c3fb44d585'>;
+  StorageHashBase<'f6148456c1687a5e9a54e060ea70d359d2af6613c389ccb2d58d183fc97a1ccf'>;
 export type ExecutionHash =
   ExecutionHashBase<'2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439'>;
 export type ProfileHash =
@@ -387,6 +387,8 @@ export namespace Models {
     readonly [RelationKeys]?: 'employee' | 'planItem';
   };
   export type public_PlanItem = {
+    basicFinish: FieldOutputTypes['public']['PlanItem']['basicFinish'];
+    basicStart: FieldOutputTypes['public']['PlanItem']['basicStart'];
     createdAt: FieldOutputTypes['public']['PlanItem']['createdAt'];
     customTitle: FieldOutputTypes['public']['PlanItem']['customTitle'];
     description: FieldOutputTypes['public']['PlanItem']['description'];
@@ -750,6 +752,18 @@ type ContractBase = Omit<
             };
             readonly PlanItem: {
               columns: {
+                readonly basicFinish: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly basicStart: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -1674,6 +1688,14 @@ type ContractBase = Omit<
           };
           readonly PlanItem: {
             readonly fields: {
+              readonly basicFinish: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly basicStart: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1799,6 +1821,8 @@ type ContractBase = Omit<
               readonly table: 'PlanItem';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly basicFinish: { readonly column: 'basicFinish' };
+                readonly basicStart: { readonly column: 'basicStart' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly customTitle: { readonly column: 'customTitle' };
                 readonly description: { readonly column: 'description' };

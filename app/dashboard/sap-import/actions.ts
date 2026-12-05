@@ -105,16 +105,18 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
           planId, sectionId, workOrderId: workOrder.id, sortOrder: itemsByOrderId.size,
           customTitle: null, description: row.description, functionalLocation: row.location || null,
           durationMinutes: routine?.durationMinutes ?? null,
+          basicStart: row.basicStart || null, basicFinish: row.basicFinish || null,
           isAdditional: false, notes: null,
         });
         itemsByOrderId.set(workOrder.id, item);
         outcomes.push({ rowNumber: row.rowNumber, order: row.order, status: "added" });
       } else {
-        const changed = existingItem.sectionId !== sectionId || existingItem.description !== row.description || existingItem.functionalLocation !== (row.location || null) || (routine && existingItem.durationMinutes !== routine.durationMinutes);
+        const changed = existingItem.sectionId !== sectionId || existingItem.description !== row.description || existingItem.functionalLocation !== (row.location || null) || (routine && existingItem.durationMinutes !== routine.durationMinutes) || existingItem.basicStart !== (row.basicStart || null) || existingItem.basicFinish !== (row.basicFinish || null);
         if (changed) {
           await tx.orm.public.PlanItem.where({ id: existingItem.id }).update({
             sectionId, description: row.description, functionalLocation: row.location || null,
             durationMinutes: routine?.durationMinutes ?? existingItem.durationMinutes,
+            basicStart: row.basicStart || null, basicFinish: row.basicFinish || null,
           });
           outcomes.push({ rowNumber: row.rowNumber, order: row.order, status: "updated" });
         } else outcomes.push({ rowNumber: row.rowNumber, order: row.order, status: "unchanged" });

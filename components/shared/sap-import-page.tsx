@@ -41,7 +41,7 @@ export function SapImportPage() {
         if (rowNumber === 1) return;
         const data: Record<string, unknown> = {};
         headers.forEach((header, index) => { if (header) data[header] = row.getCell(index).text.trim(); });
-        if (Object.values(data).some(Boolean)) parsed.push({ rowNumber, order: field(data, "order", "order number"), type: field(data, "order type", "type"), description: field(data, "description", "short text"), location: field(data, "functional location", "funcloc", "fun loc"), basicStart: field(data, "basic start"), basicFinish: field(data, "basic fin.", "basic finish"), status: field(data, "system status", "status") });
+        if (Object.values(data).some(Boolean)) parsed.push({ rowNumber, order: field(data, "order", "order number"), type: field(data, "order type", "type"), description: field(data, "description", "short text"), location: field(data, "functional location", "funcloc", "fun loc"), basicStart: field(data, "bsc start", "basic start"), basicFinish: field(data, "basic fin.", "basic fin", "bsc finish", "basic finish"), status: field(data, "system status", "status") });
       });
       if (!parsed.length) throw new Error("No work-order rows were found. Check that the first row contains column headers.");
       const routines = await (await import("@/app/dashboard/master-data/actions")).listMasterData();

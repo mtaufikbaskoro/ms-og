@@ -502,6 +502,20 @@
           },
           "PlanItem": {
             "fields": {
+              "basicFinish": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "basicStart": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -682,6 +696,12 @@
             },
             "storage": {
               "fields": {
+                "basicFinish": {
+                  "column": "basicFinish"
+                },
+                "basicStart": {
+                  "column": "basicStart"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1724,6 +1744,16 @@
             },
             "PlanItem": {
               "columns": {
+                "basicFinish": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "basicStart": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -2534,7 +2564,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0ab325ea535bfd810c7da2f795ecdc5dd574eef2f6a38e3f1571e6c3fb44d585"
+    "storageHash": "f6148456c1687a5e9a54e060ea70d359d2af6613c389ccb2d58d183fc97a1ccf"
   },
   "execution": {
     "executionHash": "2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439",
