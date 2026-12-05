@@ -207,8 +207,53 @@ export async function deleteEmployee(id: string) {
   if (!deleted) throw new Error("Employee not found.");
 }
 
+export async function deleteEmployees(ids: string[]) {
+  await requireAccess();
+  const uniqueIds = [...new Set(ids)];
+  if (!uniqueIds.length) throw new Error("Select at least one employee to delete.");
+  return db.transaction(async (tx) => {
+    for (const id of uniqueIds) {
+      const count = await tx.orm.public.Employee.where({ id }).delete();
+      if (!count) throw new Error("A selected employee was not found. No records were deleted.");
+    }
+    return uniqueIds.length;
+  }).catch((error) => {
+    throw new Error(`Could not delete the selected employees. Employees assigned to plans cannot be deleted, and no records were removed. ${error instanceof Error ? error.message : ""}`.trim());
+  });
+}
+
+export async function deleteRoutines(ids: string[]) {
+  await requireAccess();
+  const uniqueIds = [...new Set(ids)];
+  if (!uniqueIds.length) throw new Error("Select at least one routine record to delete.");
+  return db.transaction(async (tx) => {
+    let deleted = 0;
+    for (const id of uniqueIds) {
+      const count = await tx.orm.public.RoutineMaster.where({ id }).delete();
+      if (!count) throw new Error("A selected routine record was not found. No records were deleted.");
+      deleted++;
+    }
+    return deleted;
+  });
+}
+
 export async function deleteWorkOrder(id: string) {
   await requireAccess();
   const deleted = await db.orm.public.WorkOrder.where({ id }).delete();
   if (!deleted) throw new Error("Work order not found.");
+}
+
+export async function deleteWorkOrders(ids: string[]) {
+  await requireAccess();
+  const uniqueIds = [...new Set(ids)];
+  if (!uniqueIds.length) throw new Error("Select at least one work order to delete.");
+  return db.transaction(async (tx) => {
+    for (const id of uniqueIds) {
+      const count = await tx.orm.public.WorkOrder.where({ id }).delete();
+      if (!count) throw new Error("A selected work order was not found. No records were deleted.");
+    }
+    return uniqueIds.length;
+  }).catch((error) => {
+    throw new Error(`Could not delete the selected work orders. Work orders used in plans cannot be deleted, and no records were removed. ${error instanceof Error ? error.message : ""}`.trim());
+  });
 }
