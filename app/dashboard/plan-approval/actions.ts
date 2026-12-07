@@ -9,7 +9,7 @@ async function requireAccess() {
 
 export async function listPlansForReview() {
   await requireAccess();
-  const [plans, items, sections, assignments, slots, orders, employees] = await Promise.all([
+  const [plans, items, sections, assignments, slots, orders, employees, routines] = await Promise.all([
     db.orm.public.MaintenancePlan.all(),
     db.orm.public.PlanItem.all(),
     db.orm.public.PlanSection.all(),
@@ -17,11 +17,12 @@ export async function listPlansForReview() {
     db.orm.public.ScheduleSlot.all(),
     db.orm.public.WorkOrder.all(),
     db.orm.public.Employee.all(),
+    db.orm.public.RoutineMaster.all(),
   ]);
   return plans.filter((plan) => plan.status === "DRAFT" || plan.status === "PLANNED")
     .sort((a, b) => b.year - a.year || b.weekNumber - a.weekNumber)
     .map((plan) => {
-      const planItems = items.filter((item) => item.planId === plan.id);
+        const planItems = items.filter((item) => item.planId === plan.id);
       return {
         ...plan,
         itemCount: planItems.length,
@@ -31,7 +32,27 @@ export async function listPlansForReview() {
         unassignedCount: planItems.filter((item) => !assignments.some((assignment) => assignment.planItemId === item.id && assignment.role === "EXECUTOR")).length,
         unscheduledCount: planItems.filter((item) => !slots.some((slot) => slot.planItemId === item.id)).length,
         sectionCount: sections.filter((section) => section.planId === plan.id).length,
-        sections: sections.filter((section) => section.planId === plan.id).sort((a, b) => a.sortOrder - b.sortOrder).map((section) => ({ ...section, teamLeader: employees.find((employee) => employee.id === section.teamLeaderId) ?? null })),
+        sections: (() => {
+          const planSections = sections.filter((section) => section.planId === plan.id);
+          const names = new Set(planSections.map((section) => section.name.trim().toLowerCase()));
+          const routineAreas = [...new Set(routines.map((routine) => routine.area.trim()).filter(Boolean))]
+            .filter((name) => !names.has(name.toLowerCase()))
+            .map((name, index) => ({
+              id: `routine-area:${encodeURIComponent(name)}`,
+              planId: plan.id,
+              parentId: null,
+              name,
+              type: "AREA" as const,
+              sortOrder: planSections.length + index,
+              teamLeaderId: null,
+              teamLeader: null,
+              routineArea: true,
+            }));
+          return [
+            ...planSections.sort((a, b) => a.sortOrder - b.sortOrder).map((section) => ({ ...section, teamLeader: employees.find((employee) => employee.id === section.teamLeaderId) ?? null, routineArea: false })),
+            ...routineAreas,
+          ];
+        })(),
         items: planItems.sort((a, b) => a.sortOrder - b.sortOrder).map((item) => ({
           ...item,
           workOrder: orders.find((order) => order.id === item.workOrderId) ?? null,
@@ -65,8 +86,15 @@ export async function updatePlanItem(planId: string, itemId: string, input: { se
   if (!description) throw new Error("Work description is required.");
   if (input.durationMinutes !== null && (!Number.isInteger(input.durationMinutes) || input.durationMinutes < 1)) throw new Error("Duration must be a positive whole number of minutes.");
   if (input.sectionId) {
-    const section = await db.orm.public.PlanSection.where({ id: input.sectionId }).first();
-    if (!section || section.planId !== planId) throw new Error("Selected section does not belong to this plan.");
+      const section = input.sectionId.startsWith("routine-area:") ? null : await db.orm.public.PlanSection.where({ id: input.sectionId }).first();
+    if (!section || section.planId !== planId) {
+      const areas = [...new Set((await db.orm.public.RoutineMaster.all()).map((routine) => routine.area.trim()).filter(Boolean))];
+      const area = input.sectionId.startsWith("routine-area:") ? decodeURIComponent(input.sectionId.slice("routine-area:".length)) : "";
+      if (!area || !areas.some((name) => name.toLowerCase() === area.toLowerCase())) throw new Error("Selected section does not belong to this plan or routine master.");
+      let persisted = (await db.orm.public.PlanSection.all()).find((candidate) => candidate.planId === planId && candidate.name.trim().toLowerCase() === area.toLowerCase());
+      if (!persisted) persisted = await db.orm.public.PlanSection.create({ planId, parentId: null, name: areas.find((name) => name.toLowerCase() === area.toLowerCase())!, type: "AREA", sortOrder: (await db.orm.public.PlanSection.all()).filter((candidate) => candidate.planId === planId).length });
+      input.sectionId = persisted.id;
+    }
   }
   return db.orm.public.PlanItem.where({ id: itemId }).update({ sectionId: input.sectionId, description, ...(item.isAdditional ? { workOrderType: input.workOrderType.trim() || null } : {}), functionalLocation: input.functionalLocation.trim() || null, durationMinutes: input.durationMinutes, notes: input.notes.trim() || null });
 }
@@ -78,7 +106,7 @@ export async function addAdditionalItem(planId: string, input: { description: st
   const description = input.description.trim();
   if (!description) throw new Error("Work description is required.");
   if (input.sectionId) {
-    const section = await db.orm.public.PlanSection.where({ id: input.sectionId }).first();
+    const section = input.sectionId.startsWith("routine-area:") ? null : await db.orm.public.PlanSection.where({ id: input.sectionId }).first();
     if (!section || section.planId !== planId) throw new Error("Selected section does not belong to this plan.");
   }
   if (input.durationMinutes !== null && (!Number.isInteger(input.durationMinutes) || input.durationMinutes < 1)) throw new Error("Duration must be a positive whole number of minutes.");

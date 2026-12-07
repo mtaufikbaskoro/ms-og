@@ -45,16 +45,13 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
       rejected.push({ rowNumber: row.rowNumber, reason: "Order number and description are required." });
       continue;
     }
-    if (!Number.isInteger(parsedWeeks) || parsedWeeks <= 0) {
-      rejected.push({ rowNumber: row.rowNumber, reason: "Description must contain a positive whole number immediately before WK." });
-      continue;
-    }
+    const durationWeeks = Number.isInteger(parsedWeeks) && parsedWeeks > 0 ? parsedWeeks : null;
     if (seen.has(order)) {
       duplicateRows.add(row.rowNumber);
       continue;
     }
     seen.add(order);
-    valid.push({ ...row, order, description, durationWeeks: parsedWeeks, location: String(row.location ?? "").trim() });
+    valid.push({ ...row, order, description, durationWeeks, location: String(row.location ?? "").trim() });
   }
 
   const [routines, existingOrders, existingItems, sections] = await Promise.all([
@@ -80,8 +77,12 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
 
   await db.transaction(async (tx) => {
     for (const row of valid) {
-      const weeks = row.durationWeeks ?? Number(row.description.match(/(\d+)\s*WK\b/i)?.[1]);
-      const routine = row.location && Number.isInteger(weeks) && weeks > 0 ? routineByKey.get(routineKey(row.location, weeks)) : undefined;
+      const weeks = row.durationWeeks;
+      const routine = row.location
+        ? weeks !== null && weeks !== undefined
+          ? routineByKey.get(routineKey(row.location, weeks))
+          : routines.find((item) => item.functionalLocation.trim().toUpperCase() === row.location.toUpperCase())
+        : undefined;
       let sectionId: string | null = null;
       if (routine) {
         let section = sectionByName.get(routine.area.toLowerCase());
@@ -97,10 +98,10 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
         type: row.type || null,
         description: row.description,
         functionalLocation: row.location || null,
-        durationMinutes: routine?.durationMinutes ?? null,
+        durationMinutes: weeks !== null && weeks !== undefined ? routine?.durationMinutes ?? null : null,
       };
       const currentOrder = ordersByNumber.get(row.order);
-      const needsUpdate = currentOrder && (currentOrder.type !== nextOrder.type || currentOrder.description !== nextOrder.description || currentOrder.functionalLocation !== nextOrder.functionalLocation || (routine && currentOrder.durationMinutes !== routine.durationMinutes));
+      const needsUpdate = currentOrder && (currentOrder.type !== nextOrder.type || currentOrder.description !== nextOrder.description || currentOrder.functionalLocation !== nextOrder.functionalLocation || currentOrder.durationMinutes !== nextOrder.durationMinutes);
       const workOrder = currentOrder
         ? needsUpdate ? await tx.orm.public.WorkOrder.where({ id: currentOrder.id }).update(nextOrder) : currentOrder
         : await tx.orm.public.WorkOrder.create(nextOrder);
@@ -123,7 +124,7 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
         if (changed) {
           await tx.orm.public.PlanItem.where({ id: existingItem.id }).update({
             sectionId, description: row.description, functionalLocation: row.location || null,
-            durationMinutes: routine?.durationMinutes ?? existingItem.durationMinutes,
+          durationMinutes: weeks !== null && weeks !== undefined ? routine?.durationMinutes ?? existingItem.durationMinutes : null,
             basicStart: row.basicStart || null, basicFinish: row.basicFinish || null,
           });
           outcomes.push({ rowNumber: row.rowNumber, order: row.order, status: "updated" });
@@ -133,5 +134,5 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
   });
 
   revalidatePath("/dashboard/plan-approval");
-  return { outcomes, unmatchedLocations: [...new Set(valid.filter((r) => r.location && !routineByKey.has(routineKey(r.location, r.durationWeeks ?? Number(r.description.match(/(\d+)\s*WK\b/i)?.[1])))).map((r) => r.location))] };
+  return { outcomes, unmatchedLocations: [...new Set(valid.filter((r) => r.location && r.durationWeeks !== null && r.durationWeeks !== undefined && !routineByKey.has(routineKey(r.location, r.durationWeeks))).map((r) => r.location))] };
 }

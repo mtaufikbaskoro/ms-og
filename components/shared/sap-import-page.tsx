@@ -49,10 +49,15 @@ export function SapImportPage() {
       const seen = new Set<string>();
       setRows(parsed.map((row) => {
          const durationWeeks = Number(row.description.match(/(\d+)\s*WK\b/i)?.[1]);
-         const routine = row.location && Number.isInteger(durationWeeks) && durationWeeks > 0 ? routineByKey.get(`${row.location.toUpperCase()}\u0000${durationWeeks}`) : undefined;
+          const hasDurationWeeks = Number.isInteger(durationWeeks) && durationWeeks > 0;
+          const routine = row.location
+            ? hasDurationWeeks
+              ? routineByKey.get(`${row.location.toUpperCase()}\u0000${durationWeeks}`)
+              : routines.routines.find((item) => item.functionalLocation.trim().toUpperCase() === row.location.toUpperCase())
+            : undefined;
          const duplicate = !!row.order && seen.has(row.order);
         if (row.order) seen.add(row.order);
-         return { ...row, durationWeeks: Number.isInteger(durationWeeks) && durationWeeks > 0 ? durationWeeks : null, area: routine?.area ?? "", durationMinutes: routine?.durationMinutes ?? null, issue: !row.order || !row.description ? "Order number and description are required" : !Number.isInteger(durationWeeks) || durationWeeks <= 0 ? "Description must contain a positive integer before WK" : row.location && !routine ? `No routine match for ${durationWeeks}WK and this FunLoc` : "", duplicate };
+          return { ...row, durationWeeks: hasDurationWeeks ? durationWeeks : null, area: routine?.area ?? "", durationMinutes: hasDurationWeeks ? routine?.durationMinutes ?? null : null, issue: !row.order || !row.description ? "Order number and description are required" : "", duplicate };
       }));
     } catch (e) { setError(e instanceof Error ? e.message : "Could not read this workbook."); }
     finally { setBusy(false); }
