@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2e15dde1cbf89883936228d2ae49cd258c874aa6bad253f79e228b5cb864d395'>;
+  StorageHashBase<'283023b401d65484ee48ad13cc55fc045225d8ab721fc76432caa63b2c1ce84f'>;
 export type ExecutionHash =
   ExecutionHashBase<'2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439'>;
 export type ProfileHash =
@@ -440,6 +440,7 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['RoutineMaster']['createdAt'];
     durationHours: FieldOutputTypes['public']['RoutineMaster']['durationHours'];
     durationMinutes: FieldOutputTypes['public']['RoutineMaster']['durationMinutes'];
+    durationWeeks: FieldOutputTypes['public']['RoutineMaster']['durationWeeks'];
     functionalLocation: FieldOutputTypes['public']['RoutineMaster']['functionalLocation'];
     id: FieldOutputTypes['public']['RoutineMaster']['id'];
     updatedAt: FieldOutputTypes['public']['RoutineMaster']['updatedAt'];
@@ -1153,6 +1154,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly durationWeeks: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly functionalLocation: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1174,7 +1181,9 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['functionalLocation'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['durationWeeks', 'functionalLocation'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'RoutineMaster_area_idx_07b38026';
@@ -2037,6 +2046,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly durationWeeks: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly functionalLocation: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2063,6 +2076,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly durationHours: { readonly column: 'durationHours' };
                 readonly durationMinutes: { readonly column: 'durationMinutes' };
+                readonly durationWeeks: { readonly column: 'durationWeeks' };
                 readonly functionalLocation: { readonly column: 'functionalLocation' };
                 readonly id: { readonly column: 'id' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "dropConstraint.RoutineMaster.RoutineMaster_functionalLocation_key",
+    "label": "Drop constraint \"RoutineMaster_functionalLocation_key\" on \"RoutineMaster\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RoutineMaster_functionalLocation_key",
+        "table": "RoutineMaster"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RoutineMaster_functionalLocation_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoutineMaster_functionalLocation_key",
+          "public",
+          "\"public\".\"RoutineMaster\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"RoutineMaster_functionalLocation_key\" on \"RoutineMaster\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"RoutineMaster_functionalLocation_key\"",
+        "sql": "ALTER TABLE \"public\".\"RoutineMaster\" DROP CONSTRAINT \"RoutineMaster_functionalLocation_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"RoutineMaster_functionalLocation_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoutineMaster_functionalLocation_key",
+          "public",
+          "\"public\".\"RoutineMaster\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RoutineMaster_functionalLocation_key\" on \"RoutineMaster\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.RoutineMaster.durationWeeks",
+    "label": "Add column durationWeeks to RoutineMaster",
+    "summary": "Adds column durationWeeks to table RoutineMaster",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "durationWeeks",
+        "table": "RoutineMaster"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"durationWeeks\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoutineMaster",
+          "durationWeeks"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"durationWeeks\" on \"RoutineMaster\""
+        }
+      },
+      {
+        "description": "ensure table \"RoutineMaster\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"RoutineMaster\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "RoutineMaster",
+            "column": "durationWeeks",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"durationWeeks\"",
+        "sql": "ALTER TABLE \"public\".\"RoutineMaster\" ADD COLUMN \"durationWeeks\" int4 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"durationWeeks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "RoutineMaster",
+          "durationWeeks"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"durationWeeks\" on \"RoutineMaster\""
+        }
+      },
+      {
+        "description": "verify column \"durationWeeks\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "RoutineMaster",
+          "durationWeeks",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"durationWeeks\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "RoutineMaster",
+          "durationWeeks",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.RoutineMaster.RoutineMaster_durationWeeks_functionalLocation_key",
+    "label": "Add unique constraint on \"RoutineMaster\" (durationWeeks, functionalLocation)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "RoutineMaster_durationWeeks_functionalLocation_key",
+        "table": "RoutineMaster"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RoutineMaster_durationWeeks_functionalLocation_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RoutineMaster_durationWeeks_functionalLocation_key",
+          "public",
+          "\"public\".\"RoutineMaster\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"RoutineMaster_durationWeeks_functionalLocation_key\" on \"RoutineMaster\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"RoutineMaster_durationWeeks_functionalLocation_key\"",
+        "sql": "ALTER TABLE \"public\".\"RoutineMaster\" ADD CONSTRAINT \"RoutineMaster_durationWeeks_functionalLocation_key\" UNIQUE (\"durationWeeks\", \"functionalLocation\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"RoutineMaster_durationWeeks_functionalLocation_key\" exists on (durationWeeks, functionalLocation)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "RoutineMaster_durationWeeks_functionalLocation_key",
+          "public",
+          "\"public\".\"RoutineMaster\"",
+          "u",
+          "[\"durationWeeks\",\"functionalLocation\"]"
+        ]
+      }
+    ]
+  }
+]

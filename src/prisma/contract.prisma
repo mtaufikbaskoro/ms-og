@@ -99,14 +99,16 @@ model WorkOrder {
 
 model RoutineMaster {
   id                 Uuid   @id @onCreate(uuid(7))
-  functionalLocation String @unique
+  functionalLocation String
   area               String
+  durationWeeks      Int
   durationHours      Float?
   durationMinutes    Int?
   createdAt          temporal.CreatedAt
   updatedAt          temporal.UpdatedAt
 
   @@index([area])
+  @@unique([durationWeeks, functionalLocation])
 }
 
 model PlanItem {

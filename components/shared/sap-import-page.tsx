@@ -45,13 +45,14 @@ export function SapImportPage() {
       });
       if (!parsed.length) throw new Error("No work-order rows were found. Check that the first row contains column headers.");
       const routines = await (await import("@/app/dashboard/master-data/actions")).listMasterData();
-      const routineByLocation = new Map(routines.routines.map((r) => [r.functionalLocation.trim().toUpperCase(), r]));
+       const routineByKey = new Map(routines.routines.map((r) => [`${r.functionalLocation.trim().toUpperCase()}\u0000${r.durationWeeks}`, r]));
       const seen = new Set<string>();
       setRows(parsed.map((row) => {
-        const routine = row.location ? routineByLocation.get(row.location.toUpperCase()) : undefined;
-        const duplicate = !!row.order && seen.has(row.order);
+         const durationWeeks = Number(row.description.match(/(\d+)\s*WK\b/i)?.[1]);
+         const routine = row.location && Number.isInteger(durationWeeks) && durationWeeks > 0 ? routineByKey.get(`${row.location.toUpperCase()}\u0000${durationWeeks}`) : undefined;
+         const duplicate = !!row.order && seen.has(row.order);
         if (row.order) seen.add(row.order);
-        return { ...row, area: routine?.area ?? "", durationMinutes: routine?.durationMinutes ?? null, issue: !row.order || !row.description ? "Order number and description are required" : "", duplicate };
+         return { ...row, durationWeeks: Number.isInteger(durationWeeks) && durationWeeks > 0 ? durationWeeks : null, area: routine?.area ?? "", durationMinutes: routine?.durationMinutes ?? null, issue: !row.order || !row.description ? "Order number and description are required" : !Number.isInteger(durationWeeks) || durationWeeks <= 0 ? "Description must contain a positive integer before WK" : row.location && !routine ? `No routine match for ${durationWeeks}WK and this FunLoc` : "", duplicate };
       }));
     } catch (e) { setError(e instanceof Error ? e.message : "Could not read this workbook."); }
     finally { setBusy(false); }

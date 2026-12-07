@@ -13,6 +13,7 @@ export type SapImportRow = {
   basicStart: string;
   basicFinish: string;
   status: string;
+  durationWeeks?: number | null;
 };
 
 async function requireAccess() {
@@ -39,8 +40,13 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
   for (const row of rows) {
     const order = String(row.order ?? "").trim();
     const description = String(row.description ?? "").trim();
+    const parsedWeeks = row.durationWeeks ?? Number(description.match(/(\d+)\s*WK\b/i)?.[1]);
     if (!order || !description) {
       rejected.push({ rowNumber: row.rowNumber, reason: "Order number and description are required." });
+      continue;
+    }
+    if (!Number.isInteger(parsedWeeks) || parsedWeeks <= 0) {
+      rejected.push({ rowNumber: row.rowNumber, reason: "Description must contain a positive whole number immediately before WK." });
       continue;
     }
     if (seen.has(order)) {
@@ -48,7 +54,7 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
       continue;
     }
     seen.add(order);
-    valid.push({ ...row, order, description, location: String(row.location ?? "").trim() });
+    valid.push({ ...row, order, description, durationWeeks: parsedWeeks, location: String(row.location ?? "").trim() });
   }
 
   const [routines, existingOrders, existingItems, sections] = await Promise.all([
@@ -57,7 +63,8 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
     db.orm.public.PlanItem.all(),
     db.orm.public.PlanSection.all(),
   ]);
-  const routineByLocation = new Map(routines.map((r) => [r.functionalLocation.trim().toUpperCase(), r]));
+  const routineKey = (location: string, weeks: number) => `${location.trim().toUpperCase()}\u0000${weeks}`;
+  const routineByKey = new Map(routines.map((r) => [routineKey(r.functionalLocation, r.durationWeeks), r]));
   const ordersByNumber = new Map(existingOrders.map((o) => [o.number, o]));
   const itemsByOrderId = new Map(existingItems.filter((item) => item.planId === planId && item.workOrderId).map((item) => [item.workOrderId!, item]));
   const sectionByName = new Map(sections.filter((s) => s.planId === planId).map((s) => [s.name.toLowerCase(), s]));
@@ -73,7 +80,8 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
 
   await db.transaction(async (tx) => {
     for (const row of valid) {
-      const routine = row.location ? routineByLocation.get(row.location.toUpperCase()) : undefined;
+      const weeks = row.durationWeeks ?? Number(row.description.match(/(\d+)\s*WK\b/i)?.[1]);
+      const routine = row.location && Number.isInteger(weeks) && weeks > 0 ? routineByKey.get(routineKey(row.location, weeks)) : undefined;
       let sectionId: string | null = null;
       if (routine) {
         let section = sectionByName.get(routine.area.toLowerCase());
@@ -125,5 +133,5 @@ export async function importSapOrders(planId: string, rows: SapImportRow[]) {
   });
 
   revalidatePath("/dashboard/plan-approval");
-  return { outcomes, unmatchedLocations: [...new Set(valid.filter((r) => r.location && !routineByLocation.has(r.location.toUpperCase())).map((r) => r.location))] };
+  return { outcomes, unmatchedLocations: [...new Set(valid.filter((r) => r.location && !routineByKey.has(routineKey(r.location, r.durationWeeks ?? Number(r.description.match(/(\d+)\s*WK\b/i)?.[1])))).map((r) => r.location))] };
 }

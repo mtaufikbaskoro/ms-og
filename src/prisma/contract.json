@@ -1049,6 +1049,13 @@
                   "kind": "scalar"
                 }
               },
+              "durationWeeks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "functionalLocation": {
                 "nullable": false,
                 "type": {
@@ -1088,6 +1095,9 @@
                 },
                 "durationMinutes": {
                   "column": "durationMinutes"
+                },
+                "durationWeeks": {
+                  "column": "durationWeeks"
                 },
                 "functionalLocation": {
                   "column": "functionalLocation"
@@ -2255,6 +2265,11 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "durationWeeks": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
                 "functionalLocation": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2293,6 +2308,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "durationWeeks",
                     "functionalLocation"
                   ]
                 }
@@ -2579,7 +2595,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2e15dde1cbf89883936228d2ae49cd258c874aa6bad253f79e228b5cb864d395"
+    "storageHash": "283023b401d65484ee48ad13cc55fc045225d8ab721fc76432caa63b2c1ce84f"
   },
   "execution": {
     "executionHash": "2fb06b4aec72d5903d35b22e09e46663aa9ab5edfdf3fd7305723a6938bbf439",

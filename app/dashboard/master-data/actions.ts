@@ -25,6 +25,7 @@ export type RoutineRecord = {
   id: string;
   functionalLocation: string;
   area: string;
+  durationWeeks: number;
   durationMinutes: number | null;
 };
 
@@ -107,12 +108,14 @@ export async function saveRoutine(input: Omit<RoutineRecord, "id"> & { id?: stri
   const functionalLocation = input.functionalLocation.trim();
   const area = input.area.trim();
   if (!functionalLocation || !area) throw new Error("Functional location and area are required.");
+  if (!Number.isInteger(input.durationWeeks) || input.durationWeeks <= 0) throw new Error("Total duration in weeks must be a positive whole number.");
   if (input.durationMinutes !== null && (!Number.isInteger(input.durationMinutes) || input.durationMinutes <= 0)) {
     throw new Error("Duration must be a positive whole number of minutes.");
   }
   const values = {
     functionalLocation,
     area,
+    durationWeeks: input.durationWeeks,
     durationMinutes: input.durationMinutes,
   };
   if (input.id) {
@@ -127,21 +130,23 @@ export async function importRoutines(input: Array<Omit<RoutineRecord, "id">>) {
   await requireAccess();
   if (!input.length) throw new Error("The workbook contains no routine rows.");
   const existing = await db.orm.public.RoutineMaster.all();
-  const byLocation = new Map(existing.map((item) => [item.functionalLocation, item]));
+  const byKey = new Map(existing.map((item) => [`${item.durationWeeks}\u0000${item.functionalLocation.trim().toUpperCase()}`, item]));
   let added = 0;
   let updated = 0;
   for (const row of input) {
     const functionalLocation = row.functionalLocation.trim();
     const area = row.area.trim();
     if (!functionalLocation || !area) continue;
-    const current = byLocation.get(functionalLocation);
-    const values = { functionalLocation, area, durationMinutes: row.durationMinutes };
+    if (!Number.isInteger(row.durationWeeks) || row.durationWeeks <= 0) continue;
+    const key = `${row.durationWeeks}\u0000${functionalLocation.toUpperCase()}`;
+    const current = byKey.get(key);
+    const values = { functionalLocation, area, durationWeeks: row.durationWeeks, durationMinutes: row.durationMinutes };
     if (current) {
       await db.orm.public.RoutineMaster.where({ id: current.id }).update(values);
       updated++;
     } else {
       const created = await db.orm.public.RoutineMaster.create(values);
-      byLocation.set(functionalLocation, created);
+      byKey.set(key, created);
       added++;
     }
   }
